@@ -1,67 +1,150 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>The Resentment Ledger — Nobody Says This</title>
-  <link rel="preload" as="image" href="assets/kitchen.webp">
-  <link rel="stylesheet" href="style.css">
-  <script src="scene.js" defer></script>
+  <meta name="description" content="Read two free pages from The Resentment Ledger, a short book about quiet resentment in marriage.">
+  <meta name="theme-color" content="#ffffff">
+  <title>The Resentment Ledger | Nobody Says This</title>
+  <style>
+    :root{color-scheme:light;--ink:#14191b;--muted:#445457;--accent:#123d45;--line:#d8e0df;--wash:#f2f6f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);background:#fff}
+    a{color:inherit;text-underline-offset:.24em}
+    :focus-visible{outline:3px solid #087c8a;outline-offset:5px}
+    .shell{width:min(1180px,calc(100% - 80px));margin-inline:auto}
+    .top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
+    .brand{font-size:clamp(1rem,2.4vw,1.25rem);font-weight:750;text-decoration:none;letter-spacing:-.04em}
+    .top nav a{display:inline-flex;align-items:center;min-height:44px;font-size:.95rem;font-weight:650;text-decoration:none}
+    .top nav a:hover{text-decoration:underline}
+    .hero{display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:clamp(24px,5vw,76px);padding-block:clamp(32px,7vw,95px)}
+    .book-title{margin:0 0 24px;color:var(--accent);font-weight:700;font-size:1rem}
+    h1{margin:0;font-size:clamp(2.85rem,6.2vw,6.15rem);line-height:.99;letter-spacing:-.075em;font-weight:720}
+    .intro{font-size:clamp(1.125rem,2vw,1.375rem);line-height:1.55;max-width:34ch;color:var(--muted);margin:24px 0 30px}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;min-height:52px;padding:0 22px;border:1px solid transparent;border-radius:99px;background:var(--accent);color:white;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}
+    .button:hover{background:#0a2e35}
+    .statement{display:grid;align-items:center;min-height:clamp(320px,40vw,490px);margin:0;padding:clamp(28px,5vw,68px);border-radius:28px;background:var(--wash)}
+    .statement blockquote{margin:0;font-size:clamp(2.35rem,4.6vw,4.75rem);font-weight:630;line-height:1.04;letter-spacing:-.068em}
+    .statement span{display:block;color:var(--accent)}
+    .statement figcaption{margin-top:30px;color:var(--muted);font-size:1rem}
+    .reading{background:var(--wash);padding:clamp(38px,7vw,88px) 0}
+    .reader{max-width:820px;margin-inline:auto;background:white;padding:clamp(24px,6vw,72px);border-radius:24px;border:1px solid var(--line)}
+    .reader-header{display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid var(--line)}
+    h2{font-size:clamp(1.75rem,3.5vw,2.65rem);letter-spacing:-.055em;line-height:1.08;margin:0}
+    .secondary{background:white;color:var(--accent);border-color:var(--accent);min-height:44px;padding-inline:16px}
+    .secondary:hover{background:var(--wash)}
+    .page{padding-top:24px}
+    .page+.page{margin-top:24px;border-top:1px solid var(--line)}
+    .page h3{font-size:1.25rem;letter-spacing:-.02em;margin:0}
+    .page .label{color:var(--muted);font-size:.95rem;font-weight:650;margin:0 0 10px}
+    .prose{font-size:clamp(1.125rem,2.35vw,1.375rem);color:#273235;line-height:1.67;max-width:56ch}
+    .reader-quote{font-size:clamp(1.25rem,2.6vw,1.65rem);letter-spacing:-.03em;font-weight:650;color:var(--accent);border-inline-start:3px solid var(--accent);margin:1.2em 0;padding-inline-start:18px}
+    .status{margin:10px 0 0;color:var(--muted)}
+    footer{padding:28px 0;color:var(--muted);font-size:.95rem}
+    [hidden]{display:none!important}
+    @media(max-width:740px){
+      .shell{width:calc(100% - 36px)}
+      .top{min-height:64px}
+      .hero{grid-template-columns:1fr;gap:26px;padding-top:46px}
+      .statement{min-height:0;padding:32px 24px}
+      .book-title{margin-bottom:14px}
+      .intro{margin:16px 0 22px}
+      .reader{border-radius:18px}
+    }
+  </style>
 </head>
 <body>
-  <header class="masthead">
-    <a href="#opening">Nobody Says This</a>
-    <nav aria-label="Main navigation"><a href="#sample">Read the sample <span aria-hidden="true">↗</span></a></nav>
+  <header class="top shell">
+    <a class="brand" href="/">Nobody Says This</a>
+    <nav aria-label="Main navigation"><a href="#sample">Read the excerpt <span aria-hidden="true">&nbsp;↗</span></a></nav>
   </header>
-
-  <main id="opening">
-    <section class="sequence" aria-label="The Resentment Ledger">
-      <div class="stage">
-        <div class="kitchen" aria-hidden="true"></div>
-        <div class="stone" aria-hidden="true"></div>
-        <div class="paper" aria-hidden="true"></div>
-        <div class="ring" aria-hidden="true">
-          <svg viewBox="0 0 240 240">
-            <defs>
-              <filter id="rough"><feTurbulence baseFrequency=".08" numOctaves="3" seed="6" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="6"/></filter>
-            </defs>
-            <g fill="none" filter="url(#rough)" stroke="#763216" transform="rotate(-23 120 120)">
-              <path d="M218 122 C217 178 171 222 115 219 C57 219 18 174 21 118 C21 62 66 20 122 22 C181 23 221 67 218 122Z" stroke-width="11" opacity=".45"/>
-              <path d="M209 83 C231 132 210 178 171 205 M71 208 C28 185 10 126 31 81 C50 37 93 17 139 27" stroke-width="6" opacity=".63"/>
-              <path d="M229 146 C222 188 194 215 159 226 M50 196 C14 159 11 109 38 68 M157 24 C190 33 214 58 224 87" stroke-width="3" opacity=".49"/>
-            </g>
-          </svg>
+  <main>
+    <section class="hero shell" aria-labelledby="headline">
+      <div>
+        <p class="book-title">The Resentment Ledger</p>
+        <h1 id="headline">It wasn’t about the mug.</h1>
+        <p class="intro">A short book about why resentment builds in a marriage and what you can do when you’re tired of keeping score.</p>
+        <a class="button" href="#sample">Read two pages <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="statement">
+        <div>
+          <blockquote>Resentment is a ledger <span>you never agreed to keep.</span></blockquote>
+          <figcaption>From <cite>The Resentment Ledger</cite></figcaption>
         </div>
-        <div class="hero">
-          <p>It wasn’t about the mug.</p>
-          <h1>The Resentment<br>Ledger</h1>
-          <a href="#sample" class="scroll-cue">Read the sample <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="chapter" aria-hidden="true">The things<br>we keep count of.</div>
-        <div class="progress" aria-hidden="true"></div>
+      </figure>
+    </section>
+    <section class="reading" aria-labelledby="sample">
+      <div class="shell">
+        <article class="reader">
+          <header class="reader-header">
+            <h2 id="sample" tabindex="-1">I Keep a Silent Tally</h2>
+            <button class="button secondary" id="read-aloud" type="button" hidden>Read aloud</button>
+          </header>
+          <p class="status" id="audio-status" role="status" hidden></p>
+          <section class="page" aria-label="First page of the excerpt">
+            <p class="label">Chapter 1 · Page 1 of 2</p>
+            <div class="prose"><p>It is 9:40 on a Tuesday night. You are loading the dishwasher while your spouse scrolls on the couch. Nobody has said anything unkind.</p></div>
+          </section>
+          <section class="page" aria-label="Second page of the excerpt">
+            <p class="label">Chapter 1 · Page 2 of 2</p>
+            <div class="prose">
+              <p>Still, you are counting. You did the school forms, the vet call and the grocery run. You notice a mug left by the sink, and for a second you feel something hot and out of proportion.</p>
+              <p>If that scene is familiar, you are not being petty. You are keeping a ledger, a running record of what you give and what you get back, and you probably started it without deciding to.</p>
+              <blockquote class="reader-quote">Resentment is a ledger you never agreed to keep.</blockquote>
+              <h3>What resentment actually is</h3>
+              <p>Researchers who study marriage have a name for part of this. They call it marital tension, meaning feelings of irritation, resentment and disappointment surrounding the relationship. They say it is distinct from conflict and from specific conflict strategies.</p>
+              <p>That distinction matters. Many people assume resentment is just a lot of fighting. It isn't. You can have a marriage with very few raised voices and still carry a heavy ledger. Resentment can build in the quiet.</p>
+              <p>Researchers tracked marital tension, the irritation, resentment and disappointment that sits apart from open conflict, across the early years of marriage using data spanning 16 years.</p>
+            </div>
+          </section>
+        </article>
       </div>
     </section>
-
-    <article id="sample" class="reading" tabindex="-1">
-      <header>
-        <p>Preview · Illustrative text</p>
-        <h2>The Resentment Ledger</h2>
-      </header>
-      <div class="spread">
-        <section aria-label="Page one">
-          <p class="first">By the time the house went quiet, there was one mug next to the sink. It had been there since morning. A thin ring of coffee marked the counter underneath.</p>
-          <p>I knew that tomorrow I would wipe it away. I also knew I would remember it anyway.</p>
-          <span class="page" aria-hidden="true">01</span>
-        </section>
-        <section aria-label="Page two">
-          <p>There was a form on the fridge that needed a signature. The groceries still in the bag. A message I had answered in my head and forgotten to send.</p>
-          <p>When someone asked what was wrong, I could think of a dozen things. The mug was simply the one in front of me.</p>
-          <span class="page" aria-hidden="true">02</span>
-        </section>
-      </div>
-      <a class="back" href="#opening">Back to the kitchen <span aria-hidden="true">↑</span></a>
-    </article>
   </main>
+  <footer class="shell">Nobody Says This · The Resentment Ledger by Mulcuer</footer>
+  <script>
+    if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+      const button = document.querySelector('#read-aloud');
+      const status = document.querySelector('#audio-status');
+      const speech = window.speechSynthesis;
+      const excerpt = Array.from(document.querySelectorAll('.prose p, .prose blockquote, .prose h3'), element => element.textContent).join('\n');
+      let current = null;
+
+      function finish(message) {
+        current = null;
+        button.textContent = 'Read aloud';
+        status.textContent = message;
+        status.hidden = !message;
+      }
+
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        if (current) {
+          finish('');
+          speech.cancel();
+          return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(excerpt);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.92;
+        utterance.onend = () => {
+          if (current === utterance) finish('');
+        };
+        utterance.onerror = () => {
+          if (current === utterance) finish('Read aloud is unavailable on this device.');
+        };
+
+        current = utterance;
+        status.hidden = true;
+        button.textContent = 'Stop reading';
+        speech.speak(utterance);
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (current) speech.cancel();
+      });
+    }
+  </script>
 </body>
 </html>
