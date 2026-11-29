@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
   <script>document.documentElement.classList.add('js')</script>
   <script type="application/ld+json">
   {
@@ -167,17 +167,21 @@
     </section>
 
     <!-- Inside the book -->
-    <section class="inside" aria-labelledby="inside-title">
-      <p class="mono label">[ Inside the book ]</p>
-      <h2 id="inside-title" class="visually-hidden">Chapters</h2>
-      <ol class="chapters">
-        <li><img src="assets/img/cap-01.jpg" alt="" loading="lazy"><span class="mono">01</span> I Keep a Silent Tally</li>
-        <li><img src="assets/img/cap-02.jpg" alt="" loading="lazy"><span class="mono">02</span> It Started Long Before the Last Fight</li>
-        <li><img src="assets/img/cap-03.jpg" alt="" loading="lazy"><span class="mono">03</span> Who Does More, and Who Notices?</li>
-        <li><img src="assets/img/cap-04.jpg" alt="" loading="lazy"><span class="mono">04</span> I Stopped Asking</li>
-        <li><img src="assets/img/cap-05.jpg" alt="" loading="lazy"><span class="mono">05</span> What Actually Helps</li>
-        <li><img src="assets/img/cap-06.jpg" alt="" loading="lazy"><span class="mono">06</span> When It’s More Than Resentment</li>
+    <section class="contents" aria-labelledby="contents-title">
+      <div class="contents-head">
+        <p class="mono label">[ Contents ]</p>
+        <h2 id="contents-title">Six chapters and one tool.</h2>
+      </div>
+      <ol class="toc-list">
+        <li data-img="assets/img/cap-01.jpg"><span class="mono n">01</span><span class="t">I Keep a Silent Tally</span><span class="q">“Resentment is a ledger you never agreed to keep.”</span></li>
+        <li data-img="assets/img/cap-02.jpg"><span class="mono n">02</span><span class="t">It Started Long Before the Last Fight</span><span class="q">“The last fight is rarely the first problem.”</span></li>
+        <li data-img="assets/img/cap-03.jpg"><span class="mono n">03</span><span class="t">Who Does More, and Who Notices?</span><span class="q">“Doing more is hard. Doing more without being noticed can be harder.”</span></li>
+        <li data-img="assets/img/cap-04.jpg"><span class="mono n">04</span><span class="t">I Stopped Asking</span><span class="q">“Silence can keep the peace. It can also keep the score.”</span></li>
+        <li data-img="assets/img/cap-05.jpg"><span class="mono n">05</span><span class="t">What Actually Helps</span><span class="q">“Being thanked does not fix the load. It changes how the load feels.”</span></li>
+        <li data-img="assets/img/cap-06.jpg"><span class="mono n">06</span><span class="t">When It’s More Than Resentment</span><span class="q">“Fear is not a communication problem. Fear is a signal to get support.”</span></li>
+        <li class="tool"><span class="mono n">+</span><span class="t">The 2-Week Log &amp; 3-Sentence Script</span><span class="q mono">Worksheet · Print or phone</span></li>
       </ol>
+      <div class="toc-peek" aria-hidden="true"><img alt=""></div>
     </section>
 
     <section class="more-help" aria-labelledby="help-title">
@@ -243,6 +247,6 @@
   </div>
 
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="scene.js"></script>
+  <script type="module" src="scene.js?v=4"></script>
 </body>
 </html>

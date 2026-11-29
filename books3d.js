@@ -20,6 +20,8 @@ function fontsReady() {
   return Promise.all([
     document.fonts.load('80px "Instrument Serif"'),
     document.fonts.load('500 24px "IBM Plex Mono"'),
+    document.fonts.load('600 40px "IBM Plex Mono"'),
+    document.fonts.load('600 80px "Inter"'),
   ]).catch(() => {});
 }
 
@@ -65,29 +67,30 @@ function spineCanvas(book, colour) {
   g.addColorStop(.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
 
-  ctx.fillStyle = '#d8705f';
-  ctx.font = '500 34px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#e8907f';
+  ctx.font = '600 40px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('NST', c.width / 2, 90);
+  ctx.fillText('NST', c.width / 2, 96);
 
-  // Title runs top to bottom, as on English-language spines
+  // Title runs top to bottom, as on English-language spines; set large so it reads at a glance
   ctx.save();
-  ctx.translate(c.width / 2, 170);
+  ctx.translate(c.width / 2 + 4, 180);
   ctx.rotate(Math.PI / 2);
-  ctx.fillStyle = '#f1e8dc';
-  let size = 96;
-  ctx.font = `${size}px "Instrument Serif", serif`;
-  const room = c.height - 420;
-  while (ctx.measureText(book.title).width > room && size > 40) { size -= 4; ctx.font = `${size}px "Instrument Serif", serif`; }
+  ctx.fillStyle = '#fbf5ec';
+  const face = s => `600 ${s}px "Inter", system-ui, sans-serif`;
+  let size = 104;
+  ctx.font = face(size);
+  const room = c.height - 440;
+  while (ctx.measureText(book.title.toUpperCase()).width + book.title.length * size * .06 > room && size > 44) { size -= 4; ctx.font = face(size); }
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(size * .06)}px`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(book.title, 0, 0);
+  ctx.fillText(book.title.toUpperCase(), 0, 0);
   ctx.restore();
 
-  ctx.fillStyle = 'rgba(241,232,220,.7)';
-  ctx.font = '500 30px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#fbf5ec';
+  ctx.font = '600 44px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(`VOL`, c.width / 2, c.height - 120);
   ctx.fillText(pad(book.vol), c.width / 2, c.height - 80);
   return c;
 }
@@ -129,10 +132,7 @@ export async function makeBook(book, renderer) {
     cover.colorSpace = THREE.SRGBColorSpace;
     cover.anisotropy = renderer.capabilities.getMaxAnisotropy();
     cover.needsUpdate = true;
-    // The spine face's u axis runs back-to-front, so mirror the texture to read correctly
     const spine = canvasTexture(spineCanvas(book, colour), renderer);
-    spine.wrapS = THREE.RepeatWrapping;
-    spine.repeat.x = -1;
     textureCache.set(key, {
       cover,
       spine,

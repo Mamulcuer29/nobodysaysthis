@@ -1,4 +1,4 @@
-import { mountHero, mountShelf } from './books3d.js';
+import { mountHero, mountShelf } from './books3d.js?v=4';
 
 // ---- Catalog (Hotmart checkout links) ----
 const BOOKS = [
@@ -42,8 +42,24 @@ document.querySelector('.shelf').innerHTML = BOOKS.slice(1).sort((a, b) => a.vol
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
+// ---- Contents: chapter image follows the pointer on hover (desktop) ----
+const peek = document.querySelector('.toc-peek');
+const peekImg = peek.querySelector('img');
+document.querySelectorAll('.toc-list li[data-img]').forEach(li => {
+  li.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'mouse') return;
+    peekImg.src = li.dataset.img;
+    peek.classList.add('on');
+  });
+  li.addEventListener('pointerleave', () => peek.classList.remove('on'));
+  li.addEventListener('pointermove', e => {
+    peek.style.setProperty('--px', `${e.clientX + 28}px`);
+    peek.style.setProperty('--py', `${e.clientY - 110}px`);
+  });
+});
+
 // ---- Reveal on scroll ----
-document.querySelectorAll('.intro-grid, .prose > *, .chapters li, .faq details, .shelf li').forEach(el => el.classList.add('reveal'));
+document.querySelectorAll('.intro-grid, .prose > *, .toc-list li, .faq details, .shelf li').forEach(el => el.classList.add('reveal'));
 const revealer = new IntersectionObserver(entries => entries.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('in'); revealer.unobserve(e.target); }
 }), { rootMargin: '0px 0px -8% 0px' });
