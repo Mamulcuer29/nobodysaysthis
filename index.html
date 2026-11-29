@@ -1,8 +1,67 @@
 <!doctype html>
 <html lang="en">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nobody Says This</title>
-  <h1>Nobody Says This</h1>
-  <p>The Resentment Ledger — coming soon.</p>
+  <meta name="robots" content="noindex">
+  <title>The Resentment Ledger — Nobody Says This</title>
+  <link rel="preload" as="image" href="assets/kitchen.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="scene.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="#opening">Nobody Says This</a>
+    <nav aria-label="Main navigation"><a href="#sample">Read the sample <span aria-hidden="true">↗</span></a></nav>
+  </header>
+
+  <main id="opening">
+    <section class="sequence" aria-label="The Resentment Ledger">
+      <div class="stage">
+        <div class="kitchen" aria-hidden="true"></div>
+        <div class="stone" aria-hidden="true"></div>
+        <div class="paper" aria-hidden="true"></div>
+        <div class="ring" aria-hidden="true">
+          <svg viewBox="0 0 240 240">
+            <defs>
+              <filter id="rough"><feTurbulence baseFrequency=".08" numOctaves="3" seed="6" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="6"/></filter>
+            </defs>
+            <g fill="none" filter="url(#rough)" stroke="#763216" transform="rotate(-23 120 120)">
+              <path d="M218 122 C217 178 171 222 115 219 C57 219 18 174 21 118 C21 62 66 20 122 22 C181 23 221 67 218 122Z" stroke-width="11" opacity=".45"/>
+              <path d="M209 83 C231 132 210 178 171 205 M71 208 C28 185 10 126 31 81 C50 37 93 17 139 27" stroke-width="6" opacity=".63"/>
+              <path d="M229 146 C222 188 194 215 159 226 M50 196 C14 159 11 109 38 68 M157 24 C190 33 214 58 224 87" stroke-width="3" opacity=".49"/>
+            </g>
+          </svg>
+        </div>
+        <div class="hero">
+          <p>It wasn’t about the mug.</p>
+          <h1>The Resentment<br>Ledger</h1>
+          <a href="#sample" class="scroll-cue">Read the sample <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="chapter" aria-hidden="true">The things<br>we keep count of.</div>
+        <div class="progress" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <article id="sample" class="reading" tabindex="-1">
+      <header>
+        <p>Preview · Illustrative text</p>
+        <h2>The Resentment Ledger</h2>
+      </header>
+      <div class="spread">
+        <section aria-label="Page one">
+          <p class="first">By the time the house went quiet, there was one mug next to the sink. It had been there since morning. A thin ring of coffee marked the counter underneath.</p>
+          <p>I knew that tomorrow I would wipe it away. I also knew I would remember it anyway.</p>
+          <span class="page" aria-hidden="true">01</span>
+        </section>
+        <section aria-label="Page two">
+          <p>There was a form on the fridge that needed a signature. The groceries still in the bag. A message I had answered in my head and forgotten to send.</p>
+          <p>When someone asked what was wrong, I could think of a dozen things. The mug was simply the one in front of me.</p>
+          <span class="page" aria-hidden="true">02</span>
+        </section>
+      </div>
+      <a class="back" href="#opening">Back to the kitchen <span aria-hidden="true">↑</span></a>
+    </article>
+  </main>
+</body>
 </html>

@@ -1,0 +1,90 @@
+:root {
+  color-scheme: dark;
+  --ink: #241311;
+  --cream: #f9ebd8;
+  --wine: #602623;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #160d0c; color: var(--cream); font-family: Georgia, serif; }
+a { color: inherit; text-underline-offset: .25em; }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+.masthead {
+  position: absolute; z-index: 4; top: 0; left: 4vw; right: 4vw;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.35rem 0; border-bottom: 1px solid #f9ebd855;
+}
+.masthead > a { font-size: clamp(1.15rem, 2.2vw, 1.9rem); font-style: italic; text-decoration: none; }
+nav { font: .75rem system-ui, sans-serif; letter-spacing: .04em; }
+.sequence { height: 100svh; }
+.stage { position: relative; height: 100svh; overflow: hidden; isolation: isolate; background: #180d0b; }
+.motion .sequence { height: 285svh; }
+.motion .stage { position: sticky; top: 0; }
+.kitchen, .stone, .paper { position: absolute; inset: 0; pointer-events: none; }
+.kitchen {
+  background: #21100e url("assets/kitchen.webp") 66% center / cover no-repeat;
+  transform-origin: 72% 61%;
+  transform: scale(var(--zoom, 1));
+}
+.kitchen::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #170a0be0 0%, #170a0b78 47%, transparent 78%);
+}
+.stone {
+  opacity: var(--stone, 0);
+  background: radial-gradient(ellipse at 51% 40%, #9a6147 0%, #473022 44%, #20120f 77%);
+}
+.paper {
+  opacity: var(--paper, 0);
+  background: radial-gradient(ellipse at 47% 35%, #fff2ce, #e6c89e 67%, #ac815a);
+}
+.ring {
+  position: absolute; top: 50%; left: 50%; width: clamp(150px, 30vmin, 320px);
+  transform: translate(-50%, -50%) scale(var(--ring-scale, 1));
+  opacity: var(--ring, 0); mix-blend-mode: multiply; pointer-events: none;
+}
+.ring svg { display: block; width: 100%; }
+.hero {
+  position: absolute; top: 49%; left: 6.5vw; width: 87vw;
+  transform: translateY(calc(-50% - var(--rise, 0px))); opacity: var(--title, 1);
+}
+.hero p { margin: 0 0 1.1rem; font-size: clamp(1.25rem, 3vw, 2.4rem); font-style: italic; }
+h1 { margin: 0; font-weight: 400; font-size: clamp(3rem, 8.4vw, 9rem); line-height: .9; letter-spacing: -.067em; }
+.scroll-cue {
+  display: inline-flex; gap: .9rem; align-items: center; margin-top: 2rem;
+  font: .76rem system-ui, sans-serif; letter-spacing: .08em; padding-block: .55rem;
+}
+.scroll-cue span { font-size: 1.05rem; }
+.hero[inert] { pointer-events: none; }
+.chapter {
+  position: absolute; left: 8vw; bottom: 11vh; color: var(--ink); font-style: italic;
+  font-size: clamp(1.8rem, 5vw, 5rem); line-height: .96; opacity: var(--chapter, 0);
+}
+.progress {
+  position: absolute; inset: auto 0 0; height: 2px; background: #b35343;
+  transform-origin: left; transform: scaleX(var(--progress, 0));
+}
+.reading { padding: clamp(3rem, 7vw, 8rem) max(5vw, calc((100vw - 67rem)/2)); background: #f6ecdc; color: var(--ink); }
+.reading header { margin-bottom: 2.5rem; }
+.reading header p, .page, .back { font: .7rem system-ui, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+.reading h2 { font-size: clamp(2.3rem, 5vw, 4.8rem); font-weight: 400; letter-spacing: -.045em; margin: .6rem 0; }
+.spread { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #7e59483c; }
+.spread section {
+  display: flex; flex-direction: column; padding: clamp(1.5rem, 4vw, 4rem); min-width: 0;
+  background: radial-gradient(ellipse at 50% 10%, #fff9ed, #f5e7d1);
+}
+.spread section + section { border-left: 1px solid #7e59483c; }
+.spread p { margin: 0 0 1em; max-width: 36ch; font-size: clamp(1.08rem, 2vw, 1.5rem); line-height: 1.6; }
+.first::first-letter { float: left; padding-right: .1em; font-size: 3.2em; line-height: .86; color: var(--wine); }
+.page { margin-top: auto; padding-top: 1.8rem; color: var(--wine); }
+.back { display: inline-block; margin-top: 2.2rem; }
+@media (max-width: 650px) {
+  .masthead { left: 5vw; right: 5vw; }
+  .kitchen { background-position: 74% center; }
+  .kitchen::after { background: linear-gradient(180deg, #1509099c, #15090916 32%, #15090984 58%, #150909e5 100%); }
+  .hero { top: auto; bottom: 10svh; left: 6vw; width: 88vw; transform: translateY(calc(-1 * var(--rise, 0px))); }
+  h1 { font-size: clamp(2.9rem, 12vw, 5rem); }
+  .hero p { margin-bottom: .75rem; }
+  .scroll-cue { margin-top: 1.3rem; }
+  .spread { grid-template-columns: 1fr; }
+  .spread section + section { border-left: 0; border-top: 1px solid #7e59483c; }
+}
