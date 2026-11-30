@@ -1,5 +1,5 @@
-import { mountHero, mountShelf } from './books3d.js?v=31';
-import { BOOKS } from './books-data.js?v=31';
+import { mountHero, mountShelf } from './books3d.js?v=33';
+import { BOOKS } from './books-data.js?v=33';
 
 const pad = n => String(n).padStart(2, '0');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -47,6 +47,10 @@ function fillDetail(b) {
   $('.d-note').textContent = b.note;
   $('.top-vol').textContent = `${b.saga} · Vol. ${b.vol}`;
   $('.pnav-title').textContent = b.title;
+  $('.d-name').textContent = b.title;
+  $('.d-meta').textContent = `${b.saga} · Vol. ${b.vol}`;
+  $('.d-cover-img').src = b.cover;
+  $('.d-cover-img').alt = `Cover of ${b.title}`;
   $('.d-pages-num').textContent = (b.pages.match(/\d+/) || ['—'])[0];
   $('.hero3d').setAttribute('aria-label', `${b.title}, by Mulcuer. Open it to read the first pages.`);
   // a painted backdrop when the book has one, otherwise its own cover, blurred
@@ -180,7 +184,7 @@ window.addEventListener('hashchange', () => {
 });
 
 // ---- Reveal on scroll ----
-$$('.tile, .notice, .section-head, .faq details, .shelf li').forEach(el => el.classList.add('reveal'));
+$$('.d-cover, .d-text, .notice, .section-head, .faq details, .shelf li').forEach(el => el.classList.add('reveal'));
 const revealer = new IntersectionObserver(entries => entries.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('in'); revealer.unobserve(e.target); }
 }), { rootMargin: '0px 0px -8% 0px' });

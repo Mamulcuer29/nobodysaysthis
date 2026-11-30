@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=IBM+Plex+Mono:wght@500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=33">
   <script>document.documentElement.classList.add('js')</script>
   <script type="application/ld+json">
   {
@@ -57,19 +57,13 @@
 <body>
   <a class="skip" href="#book">Skip to the book</a>
 
-  <header class="gnav">
+  <!-- One slim bar that stays on top -->
+  <nav class="pnav" aria-label="Site">
     <a class="wordmark" href="#top">Nobody Says This</a>
-    <nav aria-label="Site">
-      <a href="#library">Library</a>
-      <a class="js-open-book" href="#reader">Read free</a>
-    </nav>
-  </header>
-
-  <!-- Product bar: stays at the top while you scroll -->
-  <nav class="pnav" aria-label="This book">
-    <span class="pnav-title">The Resentment Ledger</span>
+    <span class="pnav-title" aria-hidden="true">The Resentment Ledger</span>
     <div class="pnav-links">
       <a href="#book">Overview</a>
+      <a href="#library">Library</a>
       <a class="js-open-book" href="#reader">Read free</a>
       <a class="pnav-buy js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener">Buy</a>
     </div>
@@ -105,23 +99,36 @@
       <p class="stage-hint">Drag a page to turn it. Tap the left side to go back.</p>
     </section>
 
-    <!-- Overview tiles -->
-    <section class="detail" id="book" aria-label="About this book">
-      <article class="tile tile-intro">
-        <p class="eyebrow">Overview</p>
+    <!-- Overview: the book on the left, its description on the right -->
+    <section class="detail" id="book" aria-labelledby="book-name">
+      <div class="d-cover">
+        <div class="cover3d"><img class="d-cover-img" src="assets/img/books/v11-hd.jpg?v=2" alt="Cover of The Resentment Ledger" width="1024" height="1536"></div>
+        <button class="btn-link js-open-book" type="button">Read 3 pages free <span aria-hidden="true">›</span></button>
+      </div>
+
+      <div class="d-text">
+        <p class="eyebrow d-meta">Closed Doors · Vol. 11</p>
+        <h2 id="book-name" class="d-name">The Resentment Ledger</h2>
         <p class="d-intro">You may love your spouse and still feel your jaw tighten when you hear their footsteps in the hallway. Maybe you keep a silent tally of who does what, and you have never said any of it out loud. This short, research-based guide explains where quiet resentment tends to come from and what it may be trying to tell you.</p>
-        <p class="byline">Written by Mulcuer</p>
-      </article>
 
-      <article class="tile tile-stats" aria-label="At a glance">
-        <div class="stat"><span class="stat-big d-pages-num">25</span><span class="stat-small">pages, instant PDF</span></div>
-        <div class="stat"><span class="stat-big">3</span><span class="stat-small">pages to read free, right here</span></div>
-        <div class="stat"><span class="stat-big">7</span><span class="stat-small">day money-back guarantee</span></div>
-      </article>
+        <dl class="d-facts">
+          <div><dt class="d-pages-num">25</dt><dd>pages, instant PDF</dd></div>
+          <div><dt>3</dt><dd>pages free to read</dd></div>
+          <div><dt>7</dt><dd>day money-back guarantee</dd></div>
+        </dl>
 
-      <article class="tile tile-inside">
-        <p class="eyebrow">What’s inside · <span class="d-pages">about 25 pages</span></p>
-        <ol class="d-inside">
+        <div class="d-buy" id="buy">
+          <div>
+            <p class="buy-price">$9.90</p>
+            <p class="buy-format">E-book · PDF for phone, tablet and print</p>
+          </div>
+          <a class="btn btn-primary js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener">Buy now</a>
+        </div>
+        <p class="buy-soon">Amazon Kindle and audiobook coming soon.</p>
+
+        <details class="d-more" open>
+          <summary><span>What’s inside · <span class="d-pages">about 25 pages</span></span></summary>
+          <ol class="d-inside">
           <li>Why resentment is a ledger you never agreed to keep, and how it differs from open conflict</li>
           <li>Why the last fight is rarely the first problem</li>
           <li>Who does more, who notices, and what research can and cannot say about household load</li>
@@ -130,19 +137,9 @@
           <li>When it is more than resentment: safety, mood and when to seek professional help</li>
           <li>A 2-week log and a 3-sentence script for raising one issue calmly</li>
         </ol>
-      </article>
-
-      <article class="tile tile-buy" id="buy">
-        <p class="eyebrow">Get the book</p>
-        <p class="buy-price">$9.90</p>
-        <p class="buy-format">E-book · PDF for phone, tablet and print</p>
-        <a class="btn btn-primary btn-wide js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener">Buy now</a>
-        <ul class="buy-soon">
-          <li><span>Amazon Kindle</span><span>Coming soon</span></li>
-          <li><span>Audiobook</span><span>Coming soon</span></li>
-        </ul>
+        </details>
         <p class="buy-note d-note">Every study is cited in a sources section, with its limits stated plainly. This book is educational and does not diagnose, treat or promise to save any relationship. It is not a substitute for a licensed professional.</p>
-      </article>
+      </div>
     </section>
 
     <section class="notice" aria-labelledby="help-title" data-only="11">
@@ -210,6 +207,6 @@
   </footer>
 
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="scene.js?v=31"></script>
+  <script type="module" src="scene.js?v=33"></script>
 </body>
 </html>
