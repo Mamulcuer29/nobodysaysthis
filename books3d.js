@@ -147,7 +147,9 @@ export function pageCanvas(page, side) {
 
   // A real page from the ebook PDF
   if (page.img) {
+    if (page.blur) ctx.filter = `blur(${Math.round(c.width * .007)}px)`;
     ctx.drawImage(page.img, 0, 0);
+    ctx.filter = 'none';
     const gx = side === 'left' ? c.width : 0;
     const gutter = ctx.createLinearGradient(gx, 0, side === 'left' ? c.width * .82 : c.width * .18, 0);
     gutter.addColorStop(0, 'rgba(70,45,35,.18)'); gutter.addColorStop(1, 'rgba(70,45,35,0)');
@@ -156,6 +158,24 @@ export function pageCanvas(page, side) {
       const f = ctx.createLinearGradient(0, c.height * .3, 0, c.height * .62);
       f.addColorStop(0, 'rgba(248,240,234,0)'); f.addColorStop(1, 'rgba(248,240,234,1)');
       ctx.fillStyle = f; ctx.fillRect(0, 0, c.width, c.height);
+    }
+    if (page.cta) {
+      // the next page sits blurred underneath; the offer is printed on a card over it
+      ctx.save();
+      const k = c.width / 1200;
+      ctx.scale(k, k);
+      ctx.fillStyle = 'rgba(248,240,234,.35)';
+      ctx.fillRect(0, 0, 1200, 1800);
+      ctx.shadowColor = 'rgba(60,30,30,.18)';
+      ctx.shadowBlur = 60;
+      ctx.shadowOffsetY = 20;
+      ctx.fillStyle = 'rgba(252,248,244,.96)';
+      ctx.beginPath();
+      ctx.roundRect(110, 400, 980, 1200, 36);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      drawCta(ctx, page.cta, { width: 1200, height: 1800 }, 150, 900);
+      ctx.restore();
     }
     return c;
   }
@@ -388,10 +408,10 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
   container.classList.add('ready');
 
   // Steps. Wide screens: 0 closed · 1 pages 1–2 · 2 page 3 + CTA.
-  // Narrow screens show one page at a time: 0 closed · 1 page 1 · 2 page 2 · 3 CTA.
+  // Narrow screens show one page at a time: 0 closed · 1 page 1 · 2 page 2 · 3 page 3 · 4 offer.
   let narrow = false;
   let step = 0;
-  const lastStep = () => (narrow ? 3 : 2);
+  const lastStep = () => (narrow ? 4 : 2);
   const state = { px: 0, py: 0, ry: -.5, rx: .08, open: 0, turn: 0, x: -W / 2, focus: 0, dist: 5 };
 
   function fit() {
@@ -439,7 +459,7 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     // where the camera looks and how far it stands
     let focus = 0, dist;
     if (!opened) { dist = distanceFor(W * 1.7, H * 1.5); }
-    else if (narrow) { focus = step === 1 ? -W / 2 : W / 2; dist = distanceFor(W * 1.1, H * 1.22); }
+    else if (narrow) { focus = step % 2 ? -W / 2 : W / 2; dist = distanceFor(W * 1.1, H * 1.22); }
     else { dist = distanceFor(W * 2.08, H * 1.16); }
 
     const r = container.getBoundingClientRect();

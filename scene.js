@@ -1,4 +1,4 @@
-import { mountHero, mountShelf } from './books3d.js?v=14';
+import { mountHero, mountShelf } from './books3d.js?v=16';
 
 // ---- Catalog (Hotmart checkout links) ----
 const BOOKS = [
@@ -78,12 +78,12 @@ function webgl() {
 }
 
 if (webgl()) {
-  // Real pages from the ebook PDF: the Chapter 01 opener and the next two pages
+  // Real pages from the ebook PDF: pages 7-9 to read, page 10 blurred under the offer
   const PAGES = [
     { src: 'assets/img/pages/p07.jpg' },
     { src: 'assets/img/pages/p08.jpg' },
-    { src: 'assets/img/pages/p09.jpg', fade: true },
-    { paper: '#f8f0ea', cta: {
+    { src: 'assets/img/pages/p09.jpg' },
+    { src: 'assets/img/pages/p10.jpg', blur: true, cta: {
       title: 'Keep reading.',
       text: 'Six chapters on where the tally comes from, why you stopped asking, and what actually helps.',
       items: ['The 2-week log', 'The 3-sentence script', '24 cited sources'],
@@ -100,9 +100,9 @@ if (webgl()) {
     onStep(step, last, narrow) {
       ui.hidden = false;
       ui.dataset.step = step === 0 ? 'closed' : step === last ? 'end' : 'reading';
-      const pagesShown = narrow ? `Page ${Math.min(step, 2)} of 2` : 'Pages 1–2 of 2';
-      btn('.r-count').textContent = step === 0 ? '' : step === last ? 'Page 3 is in the book' : pagesShown;
-      btn('.r-next').textContent = narrow && step === 1 ? '[ Next page → ]' : '[ Turn the page → ]';
+      const shown = narrow ? `Page ${step} of 3` : 'Pages 1–2 of 3';
+      btn('.r-count').textContent = step === 0 ? '' : step === last ? (narrow ? 'The rest is in the book' : 'Page 3 of 3') : shown;
+      btn('.r-next').textContent = narrow && step !== 2 ? '[ Next page → ]' : '[ Turn the page → ]';
     },
   }).then(book => {
     btn('.r-open').addEventListener('click', book.open);
