@@ -182,8 +182,30 @@ h1, h2 { margin: 0; font-weight: 700; letter-spacing: -.03em; }
 .sources summary { cursor: pointer; font-size: .9rem; color: var(--muted); }
 .sources ol { margin: 12px 0 0; padding-left: 24px; font-size: .82rem; color: var(--muted); }
 .sources li { margin-bottom: 6px; }
-.footer { margin-top: 80px; padding: 22px var(--pad) 40px; border-top: 1px solid var(--line); background: var(--tile); font-size: .78rem; color: var(--muted); }
-.footer p { margin: 0 0 6px; }
+/* Credit: a hairline that draws itself, then a corner branch drops to "Built by MULCUE" */
+.credit { margin-top: 72px; padding: 0 var(--pad) 18px; }
+.credit-line { height: 1px; background: rgba(29, 29, 31, .3); transform: scaleX(0); transform-origin: left; transition: transform 1s cubic-bezier(.65, 0, .35, 1); }
+.credit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; }
+.credit-copy { margin: 0; font-size: .72rem; color: rgba(29, 29, 31, .6); opacity: 0; transition: opacity .6s .6s; }
+.credit-by { position: relative; display: flex; align-items: center; padding-left: 36px; text-decoration: none !important; }
+.credit-branch { position: absolute; left: 0; top: -12px; width: 26px; height: calc(12px + 50%); overflow: visible; }
+.credit-branch path { fill: none; stroke: rgba(29, 29, 31, .3); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s .7s cubic-bezier(.65, 0, .35, 1); }
+.credit-name { display: flex; align-items: center; gap: 8px; font-size: .72rem; color: rgba(29, 29, 31, .75); opacity: 0; transform: translateX(-6px); transition: opacity .5s 1s, transform .5s 1s; }
+.credit-name img { height: 15px; width: auto; filter: invert(1); opacity: .85; transition: opacity .2s; }
+.credit-by:hover img { opacity: 1; }
+.credit.in .credit-line { transform: scaleX(1); }
+.credit.in .credit-copy { opacity: 1; }
+.credit.in .credit-branch path { stroke-dashoffset: 0; }
+.credit.in .credit-name { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .credit-line, .credit-copy, .credit-branch path, .credit-name { transition: none; }
+}
+@media (max-width: 640px) {
+  .credit-copy, .credit-name { font-size: .62rem; }
+  .credit-name img { height: 13px; }
+  .credit-by { padding-left: 30px; }
+  .credit-branch { width: 22px; }
+}
 
 /* ---------- Scroll reveal ---------- */
 .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1); }

@@ -1,5 +1,5 @@
-import { mountHero, mountShelf } from './books3d.js?v=33';
-import { BOOKS } from './books-data.js?v=33';
+import { mountHero, mountShelf } from './books3d.js?v=34';
+import { BOOKS } from './books-data.js?v=34';
 
 const pad = n => String(n).padStart(2, '0');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -201,3 +201,9 @@ function grow() {
 }
 window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(grow); }, { passive: true });
 grow();
+
+// ---- Credit line draws itself when it comes into view ----
+const credit = $('.credit');
+new IntersectionObserver((entries, obs) => entries.forEach(e => {
+  if (e.isIntersecting) { credit.classList.add('in'); obs.disconnect(); }
+}), { threshold: .5 }).observe(credit);
