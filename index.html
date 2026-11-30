@@ -11,11 +11,11 @@
   <meta property="og:description" content="Why quiet resentment builds in a marriage, what it is really telling you, and what the research says to do about it.">
   <meta property="og:image" content="assets/img/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef1f4">
+  <meta name="theme-color" content="#fbfbfd">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Lora:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=24">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=IBM+Plex+Mono:wght@500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=31">
   <script>document.documentElement.classList.add('js')</script>
   <script type="application/ld+json">
   {
@@ -55,117 +55,133 @@
   </script>
 </head>
 <body>
-  <a class="skip" href="#buy">Skip to buying the book</a>
+  <a class="skip" href="#book">Skip to the book</a>
 
-  <header class="top">
-    <div class="top-row">
-      <a class="wordmark" href="#top">Nobody Says This</a>
-      <a class="mono link-buy js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener">[ Get the book ]</a>
-    </div>
-    <div class="top-row sub">
-      <span class="mono top-vol">[ Honest guides · Vol. 11 ]</span>
-      <a class="mono js-open-book" href="#reader">[ Read 3 pages free ]</a>
-    </div>
+  <header class="gnav">
+    <a class="wordmark" href="#top">Nobody Says This</a>
+    <nav aria-label="Site">
+      <a href="#library">Library</a>
+      <a class="js-open-book" href="#reader">Read free</a>
+    </nav>
   </header>
 
-  <main id="top">
-    <!-- Title ticker -->
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track"></div>
+  <!-- Product bar: stays at the top while you scroll -->
+  <nav class="pnav" aria-label="This book">
+    <span class="pnav-title">The Resentment Ledger</span>
+    <div class="pnav-links">
+      <a href="#book">Overview</a>
+      <a class="js-open-book" href="#reader">Read free</a>
+      <a class="pnav-buy js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener">Buy</a>
     </div>
+  </nav>
 
-    <!-- The book alone, full width: open it to read the free pages -->
+  <main id="top">
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow top-vol">Closed Doors · Vol. 11</p>
+      <h1 id="title" class="d-title">The Resentment Ledger</h1>
+      <p class="d-sub">Understand Quiet Marriage Resentment</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener">Buy · $9.90</a>
+        <a class="btn-link js-open-book" href="#reader">Read 3 pages free <span aria-hidden="true">›</span></a>
+      </div>
+    </section>
+
+    <!-- The book, alone: open it and turn the pages -->
     <section class="stage" id="reader" aria-label="Free sample">
-        <div class="stage-frame painting">
-          <img class="stage-bg" src="assets/img/backdrops/v11.jpg" alt="" fetchpriority="high">
-          <div class="hero3d" role="img" aria-label="The Resentment Ledger, by Mulcuer. Open it to read the first pages.">
-            <img class="fallback" src="assets/img/books/v11-hd.jpg?v=2" alt="">
-          </div>
-          <div class="reader-ui" hidden>
-            <button class="mono r-btn r-open" type="button">[ Open the book · read 3 pages free ]</button>
-            <button class="mono r-btn r-prev" type="button" aria-label="Previous page">[ ← ]</button>
-            <span class="mono r-count" aria-live="polite"></span>
-            <button class="mono r-btn r-next" type="button">[ Turn the page → ]</button>
-            <a class="pill solid r-buy js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener">+ Keep reading · $9.90 +</a>
-            <button class="mono r-btn r-close" type="button">[ Close ]</button>
-          </div>
+      <div class="stage-frame painting">
+        <img class="stage-bg" src="assets/img/backdrops/v11.jpg" alt="" fetchpriority="high">
+        <div class="hero3d" role="img" aria-label="The Resentment Ledger, by Mulcuer. Open it to read the first pages.">
+          <img class="fallback" src="assets/img/books/v11-hd.jpg?v=2" alt="">
         </div>
-    </section>
-
-    <!-- Description of the chosen book -->
-    <section class="detail" id="book" aria-labelledby="title">
-      <div class="detail-head">
-        <div class="d-block">
-          <p class="mono label">[ Manuscript + Author ]</p>
-          <h1 id="title" class="d-title">The Resentment Ledger</h1>
-          <p class="byline">+ by Mulcuer +</p>
+        <div class="reader-ui" hidden>
+          <button class="r-btn r-open" type="button">Open the book</button>
+          <button class="r-btn r-prev" type="button" aria-label="Previous page">‹</button>
+          <span class="r-count" aria-live="polite"></span>
+          <button class="r-btn r-next" type="button" aria-label="Next page">›</button>
+          <a class="r-btn r-buy js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener">Keep reading · $9.90</a>
+          <button class="r-btn r-close" type="button" aria-label="Close the book">Close</button>
         </div>
       </div>
-      <div class="detail-text">
-        <div class="d-block">
-          <p class="mono label">[ Description ]</p>
-          <p class="d-sub">Understand Quiet Marriage Resentment</p>
-          <p class="d-intro">You may love your spouse and still feel your jaw tighten when you hear their footsteps in the hallway. Maybe you keep a silent tally of who does what, and you have never said any of it out loud. This short, research-based guide explains where quiet resentment tends to come from and what it may be trying to tell you.</p>
-        </div>
-        <div class="d-block">
-          <p class="mono label">[ What’s inside · <span class="d-pages">about 25 pages</span> ]</p>
-          <ul class="d-inside">
-            <li>Why resentment is a ledger you never agreed to keep, and how it differs from open conflict</li>
-            <li>Why the last fight is rarely the first problem</li>
-            <li>Who does more, who notices, and what research can and cannot say about household load</li>
-            <li>Why many people stop asking, and what staying silent may cost</li>
-            <li>What helps: appreciation, calming heat and concrete change</li>
-            <li>When it is more than resentment: safety, mood and when to seek professional help</li>
-            <li>A 2-week log and a 3-sentence script for raising one issue calmly</li>
-          </ul>
-        </div>
-        <div class="d-block buy" id="buy">
-          <p class="mono label">[ Get the book ]</p>
-          <a class="buy-row primary js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener"><span>E-book (PDF) — instant download</span><span>$9.90 ↗</span></a>
-          <div class="buy-row muted"><span>Amazon Kindle</span><span class="mono">Soon</span></div>
-          <div class="buy-row muted"><span>Audiobook</span><span class="mono">Soon</span></div>
-          <p class="buy-note d-note">Every study is cited in a sources section, with its limits stated plainly. This book is educational and does not diagnose, treat or promise to save any relationship. It is not a substitute for a licensed professional.</p>
-          <p class="buy-note">7-day money-back guarantee through Hotmart.</p>
-          <a class="pill js-open-book" href="#reader">+ Read 3 pages free +</a>
-        </div>
+      <p class="stage-hint">Drag a page to turn it. Tap the left side to go back.</p>
+    </section>
+
+    <!-- Overview tiles -->
+    <section class="detail" id="book" aria-label="About this book">
+      <article class="tile tile-intro">
+        <p class="eyebrow">Overview</p>
+        <p class="d-intro">You may love your spouse and still feel your jaw tighten when you hear their footsteps in the hallway. Maybe you keep a silent tally of who does what, and you have never said any of it out loud. This short, research-based guide explains where quiet resentment tends to come from and what it may be trying to tell you.</p>
+        <p class="byline">Written by Mulcuer</p>
+      </article>
+
+      <article class="tile tile-stats" aria-label="At a glance">
+        <div class="stat"><span class="stat-big d-pages-num">25</span><span class="stat-small">pages, instant PDF</span></div>
+        <div class="stat"><span class="stat-big">3</span><span class="stat-small">pages to read free, right here</span></div>
+        <div class="stat"><span class="stat-big">7</span><span class="stat-small">day money-back guarantee</span></div>
+      </article>
+
+      <article class="tile tile-inside">
+        <p class="eyebrow">What’s inside · <span class="d-pages">about 25 pages</span></p>
+        <ol class="d-inside">
+          <li>Why resentment is a ledger you never agreed to keep, and how it differs from open conflict</li>
+          <li>Why the last fight is rarely the first problem</li>
+          <li>Who does more, who notices, and what research can and cannot say about household load</li>
+          <li>Why many people stop asking, and what staying silent may cost</li>
+          <li>What helps: appreciation, calming heat and concrete change</li>
+          <li>When it is more than resentment: safety, mood and when to seek professional help</li>
+          <li>A 2-week log and a 3-sentence script for raising one issue calmly</li>
+        </ol>
+      </article>
+
+      <article class="tile tile-buy" id="buy">
+        <p class="eyebrow">Get the book</p>
+        <p class="buy-price">$9.90</p>
+        <p class="buy-format">E-book · PDF for phone, tablet and print</p>
+        <a class="btn btn-primary btn-wide js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener">Buy now</a>
+        <ul class="buy-soon">
+          <li><span>Amazon Kindle</span><span>Coming soon</span></li>
+          <li><span>Audiobook</span><span>Coming soon</span></li>
+        </ul>
+        <p class="buy-note d-note">Every study is cited in a sources section, with its limits stated plainly. This book is educational and does not diagnose, treat or promise to save any relationship. It is not a substitute for a licensed professional.</p>
+      </article>
+    </section>
+
+    <section class="notice" aria-labelledby="help-title" data-only="11">
+      <p class="eyebrow" id="help-title">When it’s more than resentment</p>
+      <p>If you feel afraid of your partner, or you are threatened, humiliated, monitored, controlled or physically hurt, do not confront your partner alone. Reach out to the <a href="https://www.thehotline.org" target="_blank" rel="noopener">National Domestic Violence Hotline</a> (free, confidential, 24/7) or a qualified professional. If your resentment comes with a low mood that will not lift or thoughts of harming yourself, call or text <strong>988</strong> in the U.S.</p>
+    </section>
+
+    <!-- The library -->
+    <section class="catalog" id="library" aria-labelledby="library-title">
+      <div class="section-head">
+        <h2 id="library-title">The Library.</h2>
+        <p>Eleven honest guides in four collections. Pick one to read its first pages.</p>
       </div>
-    </section>
-
-    <section class="more-help" aria-labelledby="help-title" data-only="11">
-      <p class="mono label">[ When it’s more than resentment ]</p>
-      <p id="help-title">If you feel afraid of your partner, or you are threatened, humiliated, monitored, controlled or physically hurt, do not confront your partner alone. Reach out to the <a href="https://www.thehotline.org" target="_blank" rel="noopener">National Domestic Violence Hotline</a> (free, confidential, 24/7) or a qualified professional. If your resentment comes with a low mood that will not lift or thoughts of harming yourself, call or text <strong>988</strong> in the U.S.</p>
-    </section>
-
-
-    <!-- The rest of the library -->
-    <section class="catalog" id="catalog" aria-labelledby="library-title">
-      <p class="mono label">[ Full catalogue · Nobody Says This ]</p>
-      <h2 id="library-title" class="visually-hidden">The full library</h2>
-      <p class="cat-title" aria-live="polite"></p>
+      <div class="segmented cat-sagas" role="group" aria-label="Collections">
+        <button type="button" data-saga="Unsaid">Unsaid</button>
+        <button type="button" data-saga="Closed Doors">Closed Doors</button>
+        <button type="button" data-saga="Nobody Told Me">Nobody Told Me</button>
+        <button type="button" data-saga="Fault Lines">Fault Lines</button>
+      </div>
       <div class="cat-stage"></div>
-      <div class="cat-sagas" role="group" aria-label="Collections">
-        <button class="mono" type="button" data-saga="Unsaid">Unsaid</button>
-        <button class="mono" type="button" data-saga="Closed Doors">Closed Doors</button>
-        <button class="mono" type="button" data-saga="Nobody Told Me">Nobody Told Me</button>
-        <button class="mono" type="button" data-saga="Fault Lines">Fault Lines</button>
+      <div class="cat-panel">
+        <button class="round cat-prev" type="button" aria-label="Previous book">‹</button>
+        <div class="cat-text">
+          <p class="cat-meta"></p>
+          <p class="cat-title" role="button" tabindex="0" aria-live="polite"></p>
+          <div class="cat-actions">
+            <button class="btn-link cat-read" type="button">Read free sample <span aria-hidden="true">›</span></button>
+            <a class="btn btn-primary cat-buy" href="#" target="_blank" rel="noopener">Buy · $9.90</a>
+          </div>
+        </div>
+        <button class="round cat-next" type="button" aria-label="Next book">›</button>
       </div>
-      <div class="cat-controls">
-        <button class="mono cat-prev" type="button" aria-label="Previous book">[ ← ]</button>
-        <span class="mono cat-count"></span>
-        <button class="mono cat-next" type="button" aria-label="Next book">[ → ]</button>
-      </div>
-      <div class="cat-info">
-        <span class="mono cat-meta"></span>
-        <button class="pill cat-read" type="button">+ Read free sample +</button>
-        <a class="pill solid cat-buy" href="#" target="_blank" rel="noopener">+ Get this guide · $9.90 +</a>
-      </div>
+      <span class="cat-count" hidden></span>
       <!-- Plain list: for search engines, screen readers and browsers without WebGL -->
       <ul class="shelf"></ul>
     </section>
 
     <section class="faq" aria-labelledby="faq-title" data-only="11">
-      <p class="mono label">[ Questions ]</p>
-      <h2 id="faq-title" class="visually-hidden">Common questions</h2>
+      <h2 id="faq-title">Questions.</h2>
       <details><summary>Is it normal to resent your spouse?</summary><p>There is no reliable figure for how many couples feel resentment, so we won’t give you one. Surveys show many married adults don’t describe their marriage as going “very well,”<a class="ref" href="#s1">1</a> and researchers treat irritation, resentment and disappointment as part of marital tension, separate from open conflict.<a class="ref" href="#s8">8</a></p></details>
       <details><summary>Does resentment mean my marriage is over?</summary><p>No. A ledger is not a verdict. It tells you something is out of balance. It does not tell you the marriage is over, or that your partner is a bad person, or that you are.</p></details>
       <details><summary>Why does a small thing make me so angry?</summary><p>Because it usually isn’t the small thing. It is the last entry on a ledger that has been filling for months, often with things that were never said out loud.</p></details>
@@ -174,7 +190,7 @@
 
     <section class="sources" aria-labelledby="sources-title">
       <details>
-        <summary id="sources-title" class="mono">[ Sources cited on this page ]</summary>
+        <summary id="sources-title">Sources cited on this page</summary>
         <ol>
           <li id="s1" value="1">Pew Research Center, marriage and cohabitation in the U.S., 2019. <a href="https://www.pewresearch.org/social-trends/2019/11/06/marriage-and-cohabitation-in-the-u-s/" target="_blank" rel="noopener">pewresearch.org</a></li>
           <li id="s3" value="3">Pew Research Center, gender gaps in sharing household responsibilities, 2021. <a href="https://www.pewresearch.org/short-reads/2021/01/25/for-american-couples-gender-gaps-in-sharing-household-responsibilities-persist-amid-pandemic/" target="_blank" rel="noopener">pewresearch.org</a></li>
@@ -188,20 +204,12 @@
   </main>
 
   <footer class="footer">
-    <span class="mono">[ Nobody Says This ]</span>
-    <span>Educational guides. Not a substitute for a licensed professional.</span>
-    <span class="mono">Designed &amp; built by Mulcuer</span>
+    <p><strong>Nobody Says This</strong> · Honest guides to the conversations we usually avoid.</p>
+    <p>Educational guides. Not a substitute for a licensed professional.</p>
+    <p>Designed &amp; built by Mulcuer</p>
   </footer>
 
-  <!-- Persistent bar: audio sample when available, otherwise the book -->
-  <div class="dock">
-    <button class="dock-play mono" type="button" hidden aria-label="Play the audio sample">[<span class="dock-icon">▸</span>]</button>
-    <span class="dock-title mono">The Resentment Ledger</span>
-    <span class="dock-time mono" hidden>0:00</span>
-    <a class="dock-buy mono js-buy" href="https://pay.hotmart.com/V108601540Y?off=v9nhgxst" target="_blank" rel="noopener">$9.90 ↗</a>
-  </div>
-
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="scene.js?v=24"></script>
+  <script type="module" src="scene.js?v=31"></script>
 </body>
 </html>

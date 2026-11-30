@@ -105,7 +105,7 @@ function backCanvas(book, colour) {
   ctx.fillStyle = 'rgba(241,232,220,.85)';
   ctx.font = '500 22px "IBM Plex Mono", monospace';
   ctx.fillText('NOBODY SAYS THIS', 60, 90);
-  ctx.font = '56px "Instrument Serif", serif';
+  ctx.font = '600 50px "Lora", Georgia, serif';
   ctx.fillText(book.saga, 60, c.height - 110);
   ctx.font = '500 20px "IBM Plex Mono", monospace';
   ctx.fillText(`VOL. ${pad(book.vol)} · AN HONEST GUIDE`, 60, c.height - 64);
@@ -151,8 +151,8 @@ export function pageCanvas(page, side) {
     ctx.drawImage(page.img, 0, 0);
     ctx.filter = 'none';
     const gx = side === 'left' ? c.width : 0;
-    const gutter = ctx.createLinearGradient(gx, 0, side === 'left' ? c.width * .82 : c.width * .18, 0);
-    gutter.addColorStop(0, 'rgba(70,45,35,.18)'); gutter.addColorStop(1, 'rgba(70,45,35,0)');
+    const gutter = ctx.createLinearGradient(gx, 0, side === 'left' ? c.width * .84 : c.width * .16, 0);
+    gutter.addColorStop(0, 'rgba(45,28,22,.34)'); gutter.addColorStop(.18, 'rgba(60,40,30,.14)'); gutter.addColorStop(1, 'rgba(70,45,35,0)');
     ctx.fillStyle = gutter; ctx.fillRect(0, 0, c.width, c.height);
     if (page.fade) {
       const f = ctx.createLinearGradient(0, c.height * .3, 0, c.height * .62);
@@ -377,15 +377,15 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
 
   const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, .02), [cloth, cloth, cloth, cloth, cloth, mat(t.back, .7)]);
   back.position.set(W / 2, 0, .01);
-  const blockW = W - .03, blockH = H - .05;
+  // pages almost as big as the boards: only a hairline of cover shows around them
+  const blockW = W - .012, blockH = H - .014;
   const block = new THREE.Mesh(new THREE.BoxGeometry(blockW, blockH, .12), [
     mat(t.side, .95), paper, mat(t.edge, .95), mat(t.edge, .95), mat(tex(pages[3], 'right'), .9), paper,
   ]);
-  block.position.set(blockW / 2 + .006, 0, .08);
+  block.position.set(blockW / 2, 0, .08);
   // The spine stops at the hinge, so nothing pokes up between the pages when the book is open
-  const gutter = plain(0xcfc3b8);
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(.012, H, hinge + .02), [cloth, mat(t.spine, .7), cloth, cloth, gutter, cloth]);
-  spine.position.set(-.006, 0, (hinge + .02) / 2);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(.012, H, .12), [cloth, mat(t.spine, .7), cloth, cloth, cloth, cloth]);
+  spine.position.set(-.006, 0, .07);
 
   // Front cover: outside is the cover art, inside is page 1
   const coverPivot = new THREE.Group();
@@ -394,10 +394,16 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     cloth, cloth, cloth, cloth, mat(t.cover, .55), cloth,
   ]);
   cover.position.set(W / 2, 0, .01);
-  // Page 1 is a sheet of paper inside the board, the same size as the other pages
-  const firstPage = new THREE.Mesh(new THREE.PlaneGeometry(blockW, blockH), mat(tex(pages[0], 'left'), .9));
+  // Page 1 is a sheet of paper inside the board. Like real paper it rises softly out of the gutter.
+  const GUTTER_RISE = .014, GUTTER_FALL = 14;
+  const rise = s => GUTTER_RISE * (1 - Math.exp(-GUTTER_FALL * s / blockW));
+  const firstGeo = new THREE.PlaneGeometry(blockW, blockH, 32, 1);
+  const fp = firstGeo.attributes.position;
+  for (let v = 0; v < fp.count; v++) fp.setZ(v, rise(blockW / 2 - fp.getX(v)));
+  firstGeo.computeVertexNormals();
+  const firstPage = new THREE.Mesh(firstGeo, mat(tex(pages[0], 'left'), .9));
   firstPage.rotation.y = Math.PI;
-  firstPage.position.set(blockW / 2 + .006, 0, -.002);
+  firstPage.position.set(blockW / 2, 0, -.002);
   coverPivot.add(cover, firstPage);
 
   // One leaf that bends as it turns: page 2 on the front, page 3 on the back.
@@ -418,12 +424,14 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     const turn = Math.PI - .07;
     const base = turn * t;
     const curl = Math.sin(Math.PI * t);
-    let x = .006, z = 0;
+    let x = 0, z = 0;
     const step = blockW / COLS;
     for (let i = 0; i <= COLS; i++) {
       const u = i / COLS;
       // the free edge leads the turn, the paper near the spine follows: a soft curve
-      const a = Math.min(Math.PI - .02, base + curl * .85 * Math.pow(u, 1.6));
+      // and, lying flat on either side, it rises gently out of the gutter like a real page
+      const bulge = .2 * Math.exp(-GUTTER_FALL * u) * (1 - 2 * t) * (1 - curl);
+      const a = Math.min(Math.PI - .02, base + curl * .85 * Math.pow(u, 1.6) + bulge);
       // keep the paper just above whatever it lies on (the block on the right, the cover on the left)
       column[i * 2] = x + .0065 * Math.sin(a);
       column[i * 2 + 1] = hinge + z - .0065 * Math.cos(a);
@@ -549,7 +557,8 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     else { dist = distanceFor(W * 2.32, H * 1.2); }
 
     const r = container.getBoundingClientRect();
-    const scroll = Math.max(-1, Math.min(1, -r.top / r.height));
+    // 0 when the book is centred on screen; it turns a little as it scrolls past
+    const scroll = Math.max(-.6, Math.min(.6, (window.innerHeight / 2 - (r.top + r.height / 2)) / window.innerHeight));
     const targetRy = opened ? state.px * .08 : (reduced ? -.45 : -.5 + state.px * .7 + scroll * 1.6 + Math.sin(time * .5) * .06);
     const targetRx = opened ? -.16 + state.py * .05 : (reduced ? .06 : .08 + state.py * .35 - scroll * .2);
 

@@ -1,5 +1,5 @@
-import { mountHero, mountShelf } from './books3d.js?v=24';
-import { BOOKS } from './books-data.js?v=24';
+import { mountHero, mountShelf } from './books3d.js?v=31';
+import { BOOKS } from './books-data.js?v=31';
 
 const pad = n => String(n).padStart(2, '0');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -23,21 +23,12 @@ const byVol = v => BOOKS.find(b => b.vol === v);
 const DEFAULT = 11;
 let current = byVol(Number((location.hash.match(/^#vol-(\d+)$/) || [])[1]) || DEFAULT) || byVol(DEFAULT);
 
-// ---- Title ticker: every book, the current one in ink; click a title to open that book ----
-const ticker = $('.ticker-track');
-const tickerItems = BOOKS.map(b => `<span data-vol="${b.vol}">${esc(b.title)}</span>`).join('');
-ticker.innerHTML = tickerItems + tickerItems;
-ticker.addEventListener('click', e => {
-  const vol = Number(e.target.closest('[data-vol]')?.dataset.vol);
-  if (vol) showBook(byVol(vol), { scroll: true });
-});
-
 // ---- Plain list of the library (search engines, screen readers, no-WebGL browsers) ----
 $('.shelf').innerHTML = BOOKS.map(b => `
   <li><a href="#vol-${b.vol}" data-vol="${b.vol}">
     <img src="assets/img/books/v${pad(b.vol)}.jpg?v=2" alt="Cover of ${esc(b.title)}" loading="lazy" width="346" height="520">
     <span class="t">${esc(b.title)}</span>
-    <span class="m mono"><span>${esc(b.saga)} · ${b.vol}</span><span>$9.90</span></span>
+    <span class="m"><span>${esc(b.saga)} · ${b.vol}</span><span>$9.90</span></span>
   </a></li>`).join('');
 $('.shelf').addEventListener('click', e => {
   const a = e.target.closest('[data-vol]');
@@ -54,15 +45,15 @@ function fillDetail(b) {
   $('.d-pages').textContent = b.pages;
   $('.d-inside').innerHTML = b.inside.map(i => `<li>${esc(i)}</li>`).join('');
   $('.d-note').textContent = b.note;
-  $('.top-vol').textContent = `[ ${b.saga} · Vol. ${pad(b.vol)} ]`;
-  $('.dock-title').textContent = b.title;
+  $('.top-vol').textContent = `${b.saga} · Vol. ${b.vol}`;
+  $('.pnav-title').textContent = b.title;
+  $('.d-pages-num').textContent = (b.pages.match(/\d+/) || ['—'])[0];
   $('.hero3d').setAttribute('aria-label', `${b.title}, by Mulcuer. Open it to read the first pages.`);
   // a painted backdrop when the book has one, otherwise its own cover, blurred
   $('.stage-bg').src = b.backdrop || b.cover;
   $('.stage-frame').classList.toggle('painting', !!b.backdrop);
   $$('.js-buy').forEach(a => { a.href = b.url; });
   $$('[data-only]').forEach(el => { el.hidden = Number(el.dataset.only) !== b.vol; });
-  $$('.ticker-track span').forEach(s => s.classList.toggle('current', Number(s.dataset.vol) === b.vol));
   document.title = b.vol === DEFAULT
     ? 'Why Do I Resent My Husband or Wife? The Resentment Ledger | Nobody Says This'
     : `${b.title} ${b.subtitle} | Nobody Says This`;
@@ -100,9 +91,7 @@ async function mountBook(b) {
     onStep(step, last, narrow) {
       ui.hidden = false;
       ui.dataset.step = step === 0 ? 'closed' : step === last ? 'end' : 'reading';
-      const shown = narrow ? `Page ${step} of 3` : 'Pages 1–2 of 3';
-      btn('.r-count').textContent = step === 0 ? '' : step === last ? (narrow ? 'The rest is in the book' : 'Page 3 of 3') : shown;
-      btn('.r-next').textContent = narrow && step !== 2 ? '[ Next page → ]' : '[ Turn the page → ]';
+      btn('.r-count').textContent = step === 0 ? '' : narrow ? `${Math.min(step, 3)} / 3` : (step === last ? '3 / 3' : '1–2 / 3');
     },
   });
   if (token !== heroToken) { book.destroy(); return null; }  // another book was chosen meanwhile
@@ -116,7 +105,7 @@ btn('.r-prev').addEventListener('click', () => hero?.prev());
 btn('.r-close').addEventListener('click', () => hero?.close());
 
 function scrollToBook(where = '#reader') {
-  const top = $(where).getBoundingClientRect().top + window.scrollY - (where === '#reader' ? 100 : 70);
+  const top = $(where).getBoundingClientRect().top + window.scrollY - (where === '#reader' ? 80 : 60);
   window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
 }
 $$('.js-open-book').forEach(a => a.addEventListener('click', e => {
@@ -162,7 +151,7 @@ if (hasWebGL) {
       const b = ordered[i];
       $('.cat-title').textContent = b.title;
       $('.cat-count').textContent = `${pad(i + 1)} / ${pad(ordered.length)}`;
-      $('.cat-meta').textContent = `${b.saga} · Vol. ${pad(b.vol)} · ${b.pages}`;
+      $('.cat-meta').textContent = `${b.saga} · Vol. ${b.vol}`;
       $('.cat-buy').href = b.url;
       $('.cat-buy').setAttribute('aria-label', `Get ${b.title} for $9.90`);
       $$('.cat-sagas button').forEach(el => el.classList.toggle('on', el.dataset.saga === b.saga));
@@ -172,7 +161,9 @@ if (hasWebGL) {
     $('.cat-prev').addEventListener('click', shelf.prev);
     $('.cat-next').addEventListener('click', shelf.next);
     $('.cat-read').addEventListener('click', () => showBook(ordered[picked], { scroll: true, open: true }));
-    $('.cat-title').addEventListener('click', () => showBook(ordered[picked], { scroll: true, to: '#book' }));
+    const toDescription = () => showBook(ordered[picked], { scroll: true, to: '#book' });
+    $('.cat-title').addEventListener('click', toDescription);
+    $('.cat-title').addEventListener('keydown', e => { if (e.key === 'Enter') toDescription(); });
     $$('.cat-sagas button').forEach(el => el.addEventListener('click', () => {
       shelf.select(ordered.findIndex(b => b.saga === el.dataset.saga));
     }));
@@ -189,26 +180,20 @@ window.addEventListener('hashchange', () => {
 });
 
 // ---- Reveal on scroll ----
-$$('.d-block, .faq details, .shelf li').forEach(el => el.classList.add('reveal'));
+$$('.tile, .notice, .section-head, .faq details, .shelf li').forEach(el => el.classList.add('reveal'));
 const revealer = new IntersectionObserver(entries => entries.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('in'); revealer.unobserve(e.target); }
 }), { rootMargin: '0px 0px -8% 0px' });
 $$('.reveal').forEach(el => revealer.observe(el));
 
-// ---- Dock: audio sample appears when the file exists ----
-const audio = new Audio();
-audio.preload = 'metadata';
-const playBtn = $('.dock-play');
-const icon = $('.dock-icon');
-const time = $('.dock-time');
-const fmt = s => `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
-audio.addEventListener('loadedmetadata', () => {
-  playBtn.hidden = false;
-  time.hidden = false;
-  time.textContent = fmt(audio.duration);
-});
-audio.addEventListener('timeupdate', () => { time.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`; });
-audio.addEventListener('play', () => { icon.textContent = '❚❚'; playBtn.setAttribute('aria-label', 'Pause the audio sample'); });
-audio.addEventListener('pause', () => { icon.textContent = '▸'; playBtn.setAttribute('aria-label', 'Play the audio sample'); });
-playBtn.addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
-audio.src = 'assets/audio/chapter-1-sample.mp3';
+// ---- The book's frame grows to full size as it scrolls into view ----
+const frame = $('.stage-frame');
+let raf = 0;
+function grow() {
+  raf = 0;
+  const r = frame.getBoundingClientRect();
+  const p = clamp((window.innerHeight - r.top) / (window.innerHeight * .9));
+  frame.style.setProperty('--grow', reduced ? 1 : (.94 + .06 * p).toFixed(4));
+}
+window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(grow); }, { passive: true });
+grow();
