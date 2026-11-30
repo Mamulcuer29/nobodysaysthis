@@ -1,5 +1,5 @@
-import { mountHero, mountShelf } from './books3d.js?v=22';
-import { BOOKS } from './books-data.js?v=22';
+import { mountHero, mountShelf } from './books3d.js?v=23';
+import { BOOKS } from './books-data.js?v=23';
 
 const pad = n => String(n).padStart(2, '0');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -10,7 +10,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 
 // Per-book look: cloth colour of the 3D binding and the backdrop behind the book
 const LOOK = {
-  11: { cloth: '#161616', stage: 'radial-gradient(ellipse at 50% 35%, #fbfbfa 0%, #e7e6e3 45%, #cfcdc9 100%)' },
+  11: { cloth: '#161616', backdrop: 'assets/img/backdrops/v11.jpg' },
 };
 
 BOOKS.forEach(b => {
@@ -57,10 +57,9 @@ function fillDetail(b) {
   $('.top-vol').textContent = `[ ${b.saga} · Vol. ${pad(b.vol)} ]`;
   $('.dock-title').textContent = b.title;
   $('.hero3d').setAttribute('aria-label', `${b.title}, by Mulcuer. Open it to read the first pages.`);
-  $('.stage-bg').src = b.cover;
-  const frame = $('.stage-frame');
-  frame.classList.toggle('plain', !!b.stage);
-  if (b.stage) frame.style.setProperty('--stage', b.stage); else frame.style.removeProperty('--stage');
+  // a painted backdrop when the book has one, otherwise its own cover, blurred
+  $('.stage-bg').src = b.backdrop || b.cover;
+  $('.stage-frame').classList.toggle('painting', !!b.backdrop);
   $$('.js-buy').forEach(a => { a.href = b.url; });
   $$('[data-only]').forEach(el => { el.hidden = Number(el.dataset.only) !== b.vol; });
   $$('.ticker-track span').forEach(s => s.classList.toggle('current', Number(s.dataset.vol) === b.vol));
