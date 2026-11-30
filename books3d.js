@@ -382,17 +382,23 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     mat(t.side, .95), paper, mat(t.edge, .95), mat(t.edge, .95), mat(tex(pages[3], 'right'), .9), paper,
   ]);
   block.position.set(blockW / 2 + .006, 0, .08);
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(.02, H, .19), [cloth, mat(t.spine, .7), cloth, cloth, cloth, cloth]);
-  spine.position.set(-.008, 0, .085);
+  // The spine stops at the hinge, so nothing pokes up between the pages when the book is open
+  const gutter = plain(0xcfc3b8);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(.012, H, hinge + .02), [cloth, mat(t.spine, .7), cloth, cloth, gutter, cloth]);
+  spine.position.set(-.006, 0, (hinge + .02) / 2);
 
   // Front cover: outside is the cover art, inside is page 1
   const coverPivot = new THREE.Group();
   coverPivot.position.set(0, 0, hinge);
   const cover = new THREE.Mesh(new THREE.BoxGeometry(W, H, .02), [
-    cloth, cloth, cloth, cloth, mat(t.cover, .55), mat(tex(pages[0], 'left'), .9),
+    cloth, cloth, cloth, cloth, mat(t.cover, .55), cloth,
   ]);
   cover.position.set(W / 2, 0, .01);
-  coverPivot.add(cover);
+  // Page 1 is a sheet of paper inside the board, the same size as the other pages
+  const firstPage = new THREE.Mesh(new THREE.PlaneGeometry(blockW, blockH), mat(tex(pages[0], 'left'), .9));
+  firstPage.rotation.y = Math.PI;
+  firstPage.position.set(blockW / 2 + .006, 0, -.002);
+  coverPivot.add(cover, firstPage);
 
   // One leaf that bends as it turns: page 2 on the front, page 3 on the back.
   // Its shape is rebuilt every frame by walking along the paper from the spine.

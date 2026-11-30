@@ -1,5 +1,5 @@
-import { mountHero, mountShelf } from './books3d.js?v=23';
-import { BOOKS } from './books-data.js?v=23';
+import { mountHero, mountShelf } from './books3d.js?v=24';
+import { BOOKS } from './books-data.js?v=24';
 
 const pad = n => String(n).padStart(2, '0');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
