@@ -422,7 +422,8 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     narrow = camera.aspect < 1.05;
     if (step > lastStep()) step = lastStep();
   }
-  new ResizeObserver(fit).observe(container);
+  const resizer = new ResizeObserver(fit);
+  resizer.observe(container);
   fit();
 
   function distanceFor(w, h) {
@@ -434,19 +435,22 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     step = Math.max(0, Math.min(lastStep(), n));
     onStep?.(step, lastStep(), narrow);
   }
+  const off = new AbortController();
+  const opts = { signal: off.signal };
   container.addEventListener('pointermove', e => {
     const r = container.getBoundingClientRect();
     state.px = (e.clientX - r.left) / r.width - .5;
     state.py = (e.clientY - r.top) / r.height - .5;
-  });
-  container.addEventListener('pointerleave', () => { state.px = state.py = 0; });
+  }, opts);
+  container.addEventListener('pointerleave', () => { state.px = state.py = 0; }, opts);
   canvas.addEventListener('click', () => {
     if (step < lastStep()) go(step + 1);
     else if (buyUrl) window.open(buyUrl, '_blank', 'noopener');   // the printed button on the last page
   });
 
   let visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(container);
+  const watcher = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+  watcher.observe(container);
 
   const clock = new THREE.Clock();
   const k = reduced ? 1 : .07;
@@ -460,7 +464,7 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     let focus = 0, dist;
     if (!opened) { dist = distanceFor(W * 1.7, H * 1.5); }
     else if (narrow) { focus = step % 2 ? -W / 2 : W / 2; dist = distanceFor(W * 1.1, H * 1.22); }
-    else { dist = distanceFor(W * 2.08, H * 1.16); }
+    else { dist = distanceFor(W * 2.32, H * 1.2); }
 
     const r = container.getBoundingClientRect();
     const scroll = Math.max(-1, Math.min(1, -r.top / r.height));
@@ -495,6 +499,21 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     next: () => go(step + 1),
     prev: () => go(step - 1),
     close: () => go(0),
+    // free the GPU and listeners before another book takes its place
+    destroy() {
+      renderer.setAnimationLoop(null);
+      off.abort();
+      resizer.disconnect();
+      watcher.disconnect();
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        o.geometry.dispose();
+        [].concat(o.material).forEach(m => { m.map?.dispose(); m.dispose(); });
+      });
+      renderer.dispose();
+      canvas.remove();
+      container.classList.remove('ready');
+    },
   };
 }
 
