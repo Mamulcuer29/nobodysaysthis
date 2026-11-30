@@ -538,7 +538,7 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
 
     // where the camera looks and how far it stands
     let focus = 0, dist;
-    if (!opened) { dist = distanceFor(W * 1.7, H * 1.5); }
+    if (!opened) { dist = distanceFor(W * 1.7, H * 1.65); }
     else if (narrow) { focus = step % 2 ? -W / 2 : W / 2; dist = distanceFor(W * 1.1, H * 1.22); }
     else { dist = distanceFor(W * 2.32, H * 1.2); }
 
