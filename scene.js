@@ -1,5 +1,5 @@
-import { mountHero, mountShelf } from './books3d.js?v=19';
-import { BOOKS } from './books-data.js?v=19';
+import { mountHero, mountShelf } from './books3d.js?v=20';
+import { BOOKS } from './books-data.js?v=20';
 
 const pad = n => String(n).padStart(2, '0');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -9,7 +9,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 BOOKS.forEach(b => {
-  b.cover = `assets/img/books/v${pad(b.vol)}-hd.jpg`;
+  b.cover = `assets/img/books/v${pad(b.vol)}-hd.jpg?v=2`;
   // four real pages from the ebook, starting at Chapter 01: three to read, the fourth blurred under the offer
   b.sample = [1, 2, 3, 4].map(n => `assets/img/pages/v${pad(b.vol)}/p${n}.jpg`);
 });
@@ -29,7 +29,7 @@ ticker.addEventListener('click', e => {
 // ---- Plain list of the library (search engines, screen readers, no-WebGL browsers) ----
 $('.shelf').innerHTML = BOOKS.map(b => `
   <li><a href="#vol-${b.vol}" data-vol="${b.vol}">
-    <img src="assets/img/books/v${pad(b.vol)}.jpg" alt="Cover of ${esc(b.title)}" loading="lazy" width="346" height="520">
+    <img src="assets/img/books/v${pad(b.vol)}.jpg?v=2" alt="Cover of ${esc(b.title)}" loading="lazy" width="346" height="520">
     <span class="t">${esc(b.title)}</span>
     <span class="m mono"><span>${esc(b.saga)} · ${b.vol}</span><span>$9.90</span></span>
   </a></li>`).join('');
