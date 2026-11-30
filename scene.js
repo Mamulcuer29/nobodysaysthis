@@ -1,5 +1,5 @@
-import { mountHero, mountShelf } from './books3d.js?v=20';
-import { BOOKS } from './books-data.js?v=20';
+import { mountHero, mountShelf } from './books3d.js?v=21';
+import { BOOKS } from './books-data.js?v=21';
 
 const pad = n => String(n).padStart(2, '0');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -8,7 +8,13 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
+// Per-book look: cloth colour of the 3D binding and the backdrop behind the book
+const LOOK = {
+  11: { cloth: '#161616', stage: 'radial-gradient(ellipse at 50% 35%, #fbfbfa 0%, #e7e6e3 45%, #cfcdc9 100%)' },
+};
+
 BOOKS.forEach(b => {
+  Object.assign(b, LOOK[b.vol]);
   b.cover = `assets/img/books/v${pad(b.vol)}-hd.jpg?v=2`;
   // four real pages from the ebook, starting at Chapter 01: three to read, the fourth blurred under the offer
   b.sample = [1, 2, 3, 4].map(n => `assets/img/pages/v${pad(b.vol)}/p${n}.jpg`);
@@ -37,7 +43,7 @@ $('.shelf').addEventListener('click', e => {
   const a = e.target.closest('[data-vol]');
   if (!a) return;
   e.preventDefault();
-  showBook(byVol(Number(a.dataset.vol)), { scroll: true });
+  showBook(byVol(Number(a.dataset.vol)), { scroll: true, to: '#book' });
 });
 
 // ---- Book detail: text, links and page title follow the chosen book ----
@@ -52,6 +58,9 @@ function fillDetail(b) {
   $('.dock-title').textContent = b.title;
   $('.hero3d').setAttribute('aria-label', `${b.title}, by Mulcuer. Open it to read the first pages.`);
   $('.stage-bg').src = b.cover;
+  const frame = $('.stage-frame');
+  frame.classList.toggle('plain', !!b.stage);
+  if (b.stage) frame.style.setProperty('--stage', b.stage); else frame.style.removeProperty('--stage');
   $$('.js-buy').forEach(a => { a.href = b.url; });
   $$('[data-only]').forEach(el => { el.hidden = Number(el.dataset.only) !== b.vol; });
   $$('.ticker-track span').forEach(s => s.classList.toggle('current', Number(s.dataset.vol) === b.vol));
@@ -107,8 +116,8 @@ btn('.r-next').addEventListener('click', () => hero?.next());
 btn('.r-prev').addEventListener('click', () => hero?.prev());
 btn('.r-close').addEventListener('click', () => hero?.close());
 
-function scrollToBook() {
-  const top = $('#book').getBoundingClientRect().top + window.scrollY - 100;
+function scrollToBook(where = '#reader') {
+  const top = $(where).getBoundingClientRect().top + window.scrollY - (where === '#reader' ? 100 : 70);
   window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
 }
 $$('.js-open-book').forEach(a => a.addEventListener('click', e => {
@@ -119,12 +128,12 @@ $$('.js-open-book').forEach(a => a.addEventListener('click', e => {
 
 const hasWebGL = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 
-async function showBook(b, { scroll = false, open = false } = {}) {
+async function showBook(b, { scroll = false, open = false, to = '#reader' } = {}) {
   if (!b) return;
   const changed = b !== current;
   current = b;
   if (changed) history.replaceState(null, '', b.vol === DEFAULT ? location.pathname : `#vol-${b.vol}`);
-  if (scroll) scrollToBook();
+  if (scroll) scrollToBook(to);
   const detail = $('#book');
   if (changed && !reduced) { detail.classList.add('swap'); await new Promise(r => setTimeout(r, 300)); }
   fillDetail(b);
@@ -148,6 +157,7 @@ if (hasWebGL) {
   mountShelf($('.cat-stage'), ordered, {
     start: picked,
     reduced,
+    onOpen(i) { showBook(ordered[i], { scroll: true, to: '#book' }); },
     onSelect(i) {
       picked = i;
       const b = ordered[i];
@@ -163,6 +173,7 @@ if (hasWebGL) {
     $('.cat-prev').addEventListener('click', shelf.prev);
     $('.cat-next').addEventListener('click', shelf.next);
     $('.cat-read').addEventListener('click', () => showBook(ordered[picked], { scroll: true, open: true }));
+    $('.cat-title').addEventListener('click', () => showBook(ordered[picked], { scroll: true, to: '#book' }));
     $$('.cat-sagas button').forEach(el => el.addEventListener('click', () => {
       shelf.select(ordered.findIndex(b => b.saga === el.dataset.saga));
     }));
@@ -175,7 +186,7 @@ if (hasWebGL) {
 
 window.addEventListener('hashchange', () => {
   const v = Number((location.hash.match(/^#vol-(\d+)$/) || [])[1]);
-  if (v) showBook(byVol(v), { scroll: true });
+  if (v) showBook(byVol(v), { scroll: true, to: '#book' });
 });
 
 // ---- Reveal on scroll ----

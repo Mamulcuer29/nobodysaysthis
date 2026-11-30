@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Lora:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
   <script>document.documentElement.classList.add('js')</script>
   <script type="application/ld+json">
   {
@@ -64,7 +64,7 @@
     </div>
     <div class="top-row sub">
       <span class="mono top-vol">[ Honest guides · Vol. 11 ]</span>
-      <a class="mono js-open-book" href="#book">[ Read 3 pages free ]</a>
+      <a class="mono js-open-book" href="#reader">[ Read 3 pages free ]</a>
     </div>
   </header>
 
@@ -74,9 +74,8 @@
       <div class="ticker-track"></div>
     </div>
 
-    <!-- Book detail: the 3D book on the left, its description on the right -->
-    <section class="detail" id="book" aria-labelledby="title">
-      <div class="detail-media">
+    <!-- The book alone, full width: open it to read the free pages -->
+    <section class="stage" id="reader" aria-label="Free sample">
         <div class="stage-frame">
           <img class="stage-bg" src="assets/img/books/v11-hd.jpg?v=2" alt="" fetchpriority="high">
           <div class="hero3d" role="img" aria-label="The Resentment Ledger, by Mulcuer. Open it to read the first pages.">
@@ -91,14 +90,18 @@
             <button class="mono r-btn r-close" type="button">[ Close ]</button>
           </div>
         </div>
-      </div>
+    </section>
 
-      <div class="detail-text">
+    <!-- Description of the chosen book -->
+    <section class="detail" id="book" aria-labelledby="title">
+      <div class="detail-head">
         <div class="d-block">
           <p class="mono label">[ Manuscript + Author ]</p>
           <h1 id="title" class="d-title">The Resentment Ledger</h1>
           <p class="byline">+ by Mulcuer +</p>
         </div>
+      </div>
+      <div class="detail-text">
         <div class="d-block">
           <p class="mono label">[ Description ]</p>
           <p class="d-sub">Understand Quiet Marriage Resentment</p>
@@ -123,7 +126,7 @@
           <div class="buy-row muted"><span>Audiobook</span><span class="mono">Soon</span></div>
           <p class="buy-note d-note">Every study is cited in a sources section, with its limits stated plainly. This book is educational and does not diagnose, treat or promise to save any relationship. It is not a substitute for a licensed professional.</p>
           <p class="buy-note">7-day money-back guarantee through Hotmart.</p>
-          <a class="pill js-open-book" href="#book">+ Read 3 pages free +</a>
+          <a class="pill js-open-book" href="#reader">+ Read 3 pages free +</a>
         </div>
       </div>
     </section>
@@ -199,6 +202,6 @@
   </div>
 
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="scene.js?v=20"></script>
+  <script type="module" src="scene.js?v=21"></script>
 </body>
 </html>

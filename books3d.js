@@ -296,7 +296,7 @@ async function bookTextures(book, renderer, h, d) {
   const key = `${book.vol}-${h}-${d}`;
   if (textureCache.has(key)) return textureCache.get(key);
   const img = await loadImage(book.cover);
-  const colour = SAGA_COLOURS[book.saga] || '#2a2420';
+  const colour = book.cloth || SAGA_COLOURS[book.saga] || '#2a2420';
   const cover = new THREE.Texture(img);
   cover.colorSpace = THREE.SRGBColorSpace;
   cover.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -593,7 +593,7 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
 
 // ---------- Bookshelf: spines in a row, the selected book slides out and turns ----------
 
-export async function mountShelf(container, books, { start = 0, reduced, onSelect }) {
+export async function mountShelf(container, books, { start = 0, reduced, onSelect, onOpen }) {
   const canvas = document.createElement('canvas');
   container.appendChild(canvas);
   const renderer = baseRenderer(canvas);
@@ -679,13 +679,14 @@ export async function mountShelf(container, books, { start = 0, reduced, onSelec
     if (Math.abs(dx) > 40) { select(selected + (dx < 0 ? 1 : -1)); return; }
     const i = pick(e);
     if (i >= 0 && i !== selected) select(i);
+    else if (i >= 0) onOpen?.(i);                       // click the book that is out: go to it
   });
   canvas.addEventListener('pointermove', e => {
     const r = canvas.getBoundingClientRect();
     pointer.x = (e.clientX - r.left) / r.width - .5;
     pointer.y = (e.clientY - r.top) / r.height - .5;
     hover = pick(e);
-    canvas.style.cursor = hover >= 0 && hover !== selected ? 'pointer' : 'grab';
+    canvas.style.cursor = hover >= 0 ? 'pointer' : 'grab';
   });
   canvas.addEventListener('pointerleave', () => { hover = -1; pointer.x = pointer.y = 0; });
 

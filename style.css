@@ -47,23 +47,26 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; }
 .ticker-track span.current { color: var(--ink); }
 @keyframes tick { to { transform: translateX(-50%); } }
 
-/* ---------- Book detail ---------- */
-.detail { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 44px); padding: 0 var(--pad); align-items: start; }
-.detail-media { position: sticky; top: 92px; }
-.stage-frame { position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: 6 / 5; max-height: calc(100svh - 112px); width: 100%; background: #c9c3bb; }
+/* ---------- The book, alone ---------- */
+.stage { padding: 0 var(--pad); }
+.stage-frame { position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: 16 / 9; max-height: 80svh; width: 100%; background: var(--stage, #c9c3bb); transition: background .6s; }
 .stage-bg { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(34px) saturate(1.15) brightness(1.08); transform: scale(1.1); transition: opacity .6s; }
-.stage-frame::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #ffffff26, #00000033); pointer-events: none; }
-.detail-text { padding-bottom: 24px; }
+.stage-frame.plain .stage-bg { opacity: 0; }
+.stage-frame::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #ffffff26, #00000022); pointer-events: none; }
+
+/* ---------- Description ---------- */
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(24px, 5vw, 80px); padding: clamp(40px, 6vw, 80px) var(--pad) 0; align-items: start; scroll-margin-top: 90px; }
+.detail-head { position: sticky; top: 100px; }
 .d-block { padding: 14px 0 34px; border-top: 1px solid var(--hair); }
 .d-block .label { margin-bottom: 22px; }
-.d-title { font-size: clamp(2.8rem, 5vw, 4.8rem); line-height: .95; letter-spacing: -.02em; }
+.d-title { font-size: clamp(2.8rem, 6vw, 5.6rem); line-height: .95; letter-spacing: -.02em; }
 .d-sub { margin: 0 0 14px; font-family: var(--display); font-style: italic; font-size: clamp(1.4rem, 2.2vw, 1.8rem); line-height: 1.15; }
 .d-intro { margin: 0; text-indent: 2em; font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; color: var(--ink-2); }
 .d-inside { margin: 0; padding: 0; list-style: none; }
 .d-inside li { position: relative; padding: 10px 0 10px 26px; border-bottom: 1px solid var(--hair); font-size: 1rem; line-height: 1.45; color: var(--ink-2); }
 .d-inside li::before { content: "+"; position: absolute; left: 2px; font-family: var(--mono); color: var(--accent); }
-.detail.swap .detail-text, .detail.swap .stage-bg { opacity: 0; }
-.detail-text { transition: opacity .35s; }
+.detail { transition: opacity .35s; }
+.detail.swap { opacity: 0; }
 
 .hero3d { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; }
 .hero3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
@@ -236,12 +239,13 @@ h1 { font-size: clamp(3rem, 8.4vw, 7rem); line-height: .95; letter-spacing: -.02
   body { font-size: 16px; }
   .stage-frame { aspect-ratio: 4 / 5; max-height: 70svh; }
   .book3d { --w: 46vw; }
-  .detail { grid-template-columns: 1fr; }
-  .detail-media { position: relative; top: 0; }
-  .stage-frame { aspect-ratio: 4 / 5; max-height: 72svh; }
+  .detail { grid-template-columns: 1fr; gap: 0; }
+  .detail-head { position: static; }
   .cat-stage { height: 300px; }
   .read { margin: 0 10px; padding-inline: 18px; }
   .stat { grid-template-columns: 1fr; gap: 8px; }
   .shelf { grid-template-columns: repeat(2, 1fr); }
   .top-row.sub .mono:last-child { display: none; }
 }
+.cat-title { cursor: pointer; }
+.cat-title:hover { color: var(--accent); }
