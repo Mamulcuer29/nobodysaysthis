@@ -394,14 +394,46 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
   cover.position.set(W / 2, 0, .01);
   coverPivot.add(cover);
 
-  // One leaf: page 2 on the front, page 3 on the back
+  // One leaf that bends as it turns: page 2 on the front, page 3 on the back.
+  // Its shape is rebuilt every frame by walking along the paper from the spine.
+  const COLS = 48;
+  const leafGeo = new THREE.PlaneGeometry(blockW, blockH, COLS, 1);
+  const backTex = tex(pages[2], 'left');
+  backTex.wrapS = THREE.RepeatWrapping;
+  backTex.repeat.x = -1;                               // seen from behind, so mirror it back
+  const leafFront = new THREE.Mesh(leafGeo, new THREE.MeshStandardMaterial({ map: tex(pages[1], 'right'), roughness: .9, side: THREE.FrontSide }));
+  const leafBack = new THREE.Mesh(leafGeo, new THREE.MeshStandardMaterial({ map: backTex, roughness: .9, side: THREE.BackSide }));
   const leafPivot = new THREE.Group();
-  leafPivot.position.set(0, 0, hinge);
-  const leaf = new THREE.Mesh(new THREE.BoxGeometry(blockW, blockH, .004), [
-    paper, paper, paper, paper, mat(tex(pages[1], 'right'), .9), mat(tex(pages[2], 'left'), .9),
-  ]);
-  leaf.position.set(blockW / 2 + .006, 0, -.0065);
-  leafPivot.add(leaf);
+  leafPivot.add(leafFront, leafBack);
+  const leafPos = leafGeo.attributes.position;
+  const column = new Float32Array((COLS + 1) * 2);
+
+  function shapeLeaf(t) {
+    const turn = Math.PI - .07;
+    const base = turn * t;
+    const curl = Math.sin(Math.PI * t);
+    let x = .006, z = 0;
+    const step = blockW / COLS;
+    for (let i = 0; i <= COLS; i++) {
+      const u = i / COLS;
+      // the free edge leads the turn, the paper near the spine follows: a soft curve
+      const a = Math.min(Math.PI - .02, base + curl * .85 * Math.pow(u, 1.6));
+      // keep the paper just above whatever it lies on (the block on the right, the cover on the left)
+      column[i * 2] = x + .0065 * Math.sin(a);
+      column[i * 2 + 1] = hinge + z - .0065 * Math.cos(a);
+      x += Math.cos(a) * step;
+      z += Math.sin(a) * step;
+    }
+    for (let v = 0; v < leafPos.count; v++) {
+      const c = v % (COLS + 1);
+      leafPos.setX(v, column[c * 2]);
+      leafPos.setZ(v, column[c * 2 + 1]);
+    }
+    leafPos.needsUpdate = true;
+    leafGeo.computeVertexNormals();
+    leafGeo.computeBoundingSphere();
+  }
+  shapeLeaf(0);
 
   root.add(back, block, spine, coverPivot, leafPivot);
   root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; } });
@@ -443,10 +475,54 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     state.py = (e.clientY - r.top) / r.height - .5;
   }, opts);
   container.addEventListener('pointerleave', () => { state.px = state.py = 0; }, opts);
-  canvas.addEventListener('click', () => {
-    if (step < lastStep()) go(step + 1);
-    else if (buyUrl) window.open(buyUrl, '_blank', 'noopener');   // the printed button on the last page
-  });
+  // Touch and mouse: drag the page to turn it; tap the left side to go back, the right side to go on.
+  const drag = { id: null, x: 0, y: 0, t0: 0, time: 0, moving: false, t: 0 };
+  const turnable = () => (narrow ? step === 2 || step === 3 : step === 1 || step === 2);
+  canvas.addEventListener('pointerdown', e => {
+    Object.assign(drag, { id: e.pointerId, x: e.clientX, y: e.clientY, t0: state.turn, time: performance.now(), moving: false, t: state.turn });
+  }, opts);
+  canvas.addEventListener('pointermove', e => {
+    if (drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moving && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) {
+      drag.moving = true;
+      if (turnable()) canvas.setPointerCapture(e.pointerId);
+    }
+    if (drag.moving && turnable()) {
+      const r = canvas.getBoundingClientRect();
+      drag.t = Math.max(0, Math.min(1, drag.t0 - dx / (r.width * (narrow ? .8 : .5))));
+    }
+  }, opts);
+  const release = e => {
+    if (drag.id !== e.pointerId) return;
+    drag.id = null;
+    const r = canvas.getBoundingClientRect();
+    const dx = e.clientX - drag.x;
+    if (drag.moving) {
+      if (turnable()) {
+        const speed = dx / Math.max(1, performance.now() - drag.time);       // px per ms
+        const turned = speed < -.45 ? true : speed > .45 ? false : drag.t > .5;
+        drag.moving = false;
+        go(narrow ? (turned ? 3 : 2) : (turned ? 2 : 1));
+      } else {
+        drag.moving = false;
+        if (Math.abs(dx) > 40) go(step + (dx < 0 ? 1 : -1));                 // swipe between pages
+      }
+      return;
+    }
+    if (step === 0) { go(1); return; }
+    const left = e.clientX - r.left < r.width / 2;
+    if (left) go(step - 1);
+    else if (step < lastStep()) go(step + 1);
+    else if (buyUrl) window.open(buyUrl, '_blank', 'noopener');             // the printed button on the last page
+  };
+  canvas.addEventListener('pointerup', release, opts);
+  canvas.addEventListener('pointercancel', e => { if (drag.id === e.pointerId) { drag.id = null; drag.moving = false; } }, opts);
+  canvas.addEventListener('pointermove', e => {
+    if (step === 0) { canvas.style.cursor = 'pointer'; return; }
+    const r = canvas.getBoundingClientRect();
+    canvas.style.cursor = drag.moving ? 'grabbing' : (e.clientX - r.left < r.width / 2 ? 'w-resize' : 'e-resize');
+  }, opts);
 
   let visible = true;
   const watcher = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
@@ -474,7 +550,7 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     state.ry = lerp(state.ry, targetRy, k);
     state.rx = lerp(state.rx, targetRx, k);
     state.open = lerp(state.open, opened ? 1 : 0, reduced ? 1 : .055);
-    state.turn = lerp(state.turn, turned ? 1 : 0, reduced ? 1 : .06);
+    state.turn = drag.moving && turnable() ? lerp(state.turn, drag.t, .45) : lerp(state.turn, turned ? 1 : 0, reduced ? 1 : .085);
     state.x = lerp(state.x, opened ? 0 : -W / 2, k);
     state.focus = lerp(state.focus, focus, k);
     state.dist = lerp(state.dist, dist, k);
@@ -482,9 +558,7 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     root.rotation.set(state.rx, state.ry, 0);
     root.position.set(state.x, opened || reduced ? 0 : Math.sin(time * .9) * .04, 0);
     coverPivot.rotation.y = -(Math.PI - .03) * ease(state.open);
-    leafPivot.rotation.y = -(Math.PI - .07) * ease(state.turn);
-    // a page lifts a little as it turns
-    leaf.position.z = -.0065 + Math.sin(Math.PI * state.turn) * .02;
+    shapeLeaf(state.turn);
 
     // lift the open book a little so the reading controls never cover the pages
     const lift = -.07 * ease(state.open);
