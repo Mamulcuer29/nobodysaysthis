@@ -78,6 +78,22 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; }
 .hero3d .fallback { width: min(34%, 300px); border-radius: 3px 6px 6px 3px; box-shadow: 0 30px 60px -20px #0008; }
 .hero3d.ready .fallback { display: none; }
 
+.reader-ui { position: absolute; z-index: 3; left: 50%; bottom: clamp(12px, 2.4vw, 22px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 6px; border-radius: 99px; background: #fbf7efe6; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 10px 30px -12px #0005; white-space: nowrap; }
+.r-btn { border: 0; background: none; padding: 10px 12px; border-radius: 99px; cursor: pointer; color: var(--ink); }
+.r-btn:hover { background: #16161612; }
+.r-open { background: var(--ink); color: #fff; padding-inline: 18px; }
+.r-open:hover { background: var(--accent); }
+.r-count { color: var(--muted); padding: 0 6px; }
+.reader-ui .pill { min-height: 38px; }
+.reader-ui[data-step="closed"] > :not(.r-open),
+.reader-ui[data-step="reading"] > .r-open, .reader-ui[data-step="reading"] > .r-buy,
+.reader-ui[data-step="end"] > .r-open, .reader-ui[data-step="end"] > .r-next { display: none; }
+@media (max-width: 520px) {
+  .reader-ui { gap: 2px; }
+  .r-close, .r-count { display: none !important; }
+  .r-btn { padding: 10px 8px; }
+}
+
 /* ---------- Catalogue (3D bookshelf) ---------- */
 .catalog { margin-top: clamp(64px, 9vw, 120px); padding-inline: var(--pad); }
 .catalog > .label { padding-top: 14px; border-top: 1px solid var(--hair); }
@@ -138,12 +154,22 @@ h1 { font-size: clamp(3rem, 8.4vw, 7rem); line-height: .95; letter-spacing: -.02
 .stat-num { margin: 0 !important; font-family: var(--display); font-size: clamp(4.6rem, 12vw, 7rem) !important; line-height: .8 !important; color: var(--accent) !important; }
 .stat-text { margin: 0 !important; font-size: .98rem !important; line-height: 1.55 !important; }
 
-.locked { position: relative; margin-top: 40px; border-radius: 12px; overflow: hidden; border: 1px solid var(--hair); background: #fff; }
-.locked-preview { padding: 26px 26px 150px; filter: blur(3px); opacity: .6; user-select: none; }
-.locked-preview p { font-family: var(--display); font-size: 1.55rem !important; line-height: 1.25 !important; color: var(--ink) !important; margin: 0 0 12px !important; }
-.locked-copy { position: absolute; inset: auto 0 0; padding: 70px 24px 26px; text-align: center; background: linear-gradient(transparent, #fff 40%); }
-.locked-copy .label { margin-bottom: 8px; }
-.locked-title { max-width: 44ch; margin: 0 auto 18px !important; font-size: 1rem !important; color: var(--ink) !important; line-height: 1.5 !important; }
+.locked { position: relative; margin-top: 44px; }
+.paper-page {
+  position: relative; padding: 44px clamp(26px, 5vw, 64px) 170px; border-radius: 3px 10px 10px 3px;
+  background: #fbf7ef; color: #2b2622; font-family: "Lora", Georgia, serif;
+  box-shadow: 0 1px 0 #0000000d, 0 30px 60px -36px #5a402666, inset 18px 0 24px -20px #5a40263d;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent 92%); mask-image: linear-gradient(#000 45%, transparent 92%);
+  user-select: none;
+}
+.paper-page .page-head { display: flex; justify-content: space-between; margin: 0 0 34px !important; font-size: .66rem !important; color: #8a7f74 !important; letter-spacing: .12em; }
+.paper-page h4 { margin: 0 0 14px; font-family: "Lora", Georgia, serif; font-weight: 600; font-size: 1.22rem; color: #161616; }
+.paper-page p { font-family: "Lora", Georgia, serif !important; font-size: 1.06rem !important; line-height: 1.75 !important; color: #2b2622 !important; }
+.paper-page .ledger-line { margin: 0 0 .4em !important; padding-left: 22px; position: relative; }
+.paper-page .ledger-line::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+.locked-copy { position: relative; margin-top: -120px; text-align: center; padding: 0 16px; }
+.locked-copy .label { margin-bottom: 10px; }
+.locked-title { max-width: 46ch; margin: 0 auto 20px !important; font-size: 1.02rem !important; color: var(--ink) !important; line-height: 1.55 !important; }
 
 /* ---------- Contents ---------- */
 .contents { position: relative; padding: clamp(64px, 9vw, 120px) var(--pad) 0; }
@@ -160,25 +186,11 @@ h1 { font-size: clamp(3rem, 8.4vw, 7rem); line-height: .95; letter-spacing: -.02
 .toc-list li:hover .q, .toc-list li.tool .q { max-height: 4em; opacity: 1; margin-top: 10px; }
 .toc-list li.tool { border-bottom-color: var(--ink); }
 .toc-list li.tool .n { color: var(--ink); }
-/* Hover preview that follows the pointer (desktop) */
-.toc-peek { position: fixed; z-index: 15; left: 0; top: 0; width: 280px; aspect-ratio: 4 / 3; pointer-events: none; border-radius: 8px; overflow: hidden; opacity: 0; transform: translate(var(--px, 0), var(--py, 0)) scale(.92) rotate(-2deg); transition: opacity .25s, transform .25s cubic-bezier(.2, .7, .2, 1); box-shadow: 0 30px 60px -20px #0006; }
-.toc-peek.on { opacity: 1; transform: translate(var(--px, 0), var(--py, 0)) scale(1) rotate(-2deg); }
-.toc-peek img { width: 100%; height: 100%; object-fit: cover; }
 @media (hover: none), (max-width: 760px) {
-  .toc-peek { display: none; }
   .toc-list li { grid-template-columns: 44px 1fr; gap: 12px; }
   .toc-list .q { max-height: none; opacity: 1; margin-top: 8px; }
   .contents-head { grid-template-columns: 1fr; }
 }
-
-/* ---------- Chapters strip ---------- */
-.inside { padding: clamp(56px, 8vw, 100px) 0 0; }
-.inside > .label { margin-inline: var(--pad); padding-top: 14px; border-top: 1px solid var(--hair); }
-.chapters { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(240px, 30vw, 380px); gap: 14px; margin: 0; padding: 0 var(--pad) 8px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
-.chapters li { scroll-snap-align: start; font-family: var(--display); font-size: 1.35rem; line-height: 1.15; }
-.chapters img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; margin-bottom: 12px; filter: saturate(.85) brightness(1.08); transition: filter .3s, transform .3s; }
-.chapters li:hover img { filter: none; transform: translateY(-3px); }
-.chapters .mono { display: block; margin-bottom: 4px; color: var(--accent); }
 
 /* ---------- Help, FAQ ---------- */
 .more-help, .faq, .library, .sources { padding-inline: var(--pad); }

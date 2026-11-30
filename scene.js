@@ -1,4 +1,4 @@
-import { mountHero, mountShelf } from './books3d.js?v=4';
+import { mountHero, mountShelf } from './books3d.js?v=9';
 
 // ---- Catalog (Hotmart checkout links) ----
 const BOOKS = [
@@ -42,22 +42,6 @@ document.querySelector('.shelf').innerHTML = BOOKS.slice(1).sort((a, b) => a.vol
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
-// ---- Contents: chapter image follows the pointer on hover (desktop) ----
-const peek = document.querySelector('.toc-peek');
-const peekImg = peek.querySelector('img');
-document.querySelectorAll('.toc-list li[data-img]').forEach(li => {
-  li.addEventListener('pointerenter', e => {
-    if (e.pointerType !== 'mouse') return;
-    peekImg.src = li.dataset.img;
-    peek.classList.add('on');
-  });
-  li.addEventListener('pointerleave', () => peek.classList.remove('on'));
-  li.addEventListener('pointermove', e => {
-    peek.style.setProperty('--px', `${e.clientX + 28}px`);
-    peek.style.setProperty('--py', `${e.clientY - 110}px`);
-  });
-});
-
 // ---- Reveal on scroll ----
 document.querySelectorAll('.intro-grid, .prose > *, .toc-list li, .faq details, .shelf li').forEach(el => el.classList.add('reveal'));
 const revealer = new IntersectionObserver(entries => entries.forEach(e => {
@@ -94,7 +78,51 @@ function webgl() {
 }
 
 if (webgl()) {
-  mountHero(document.querySelector('.hero3d'), MAIN, { reduced }).catch(console.error);
+  // The opening of Chapter 01, word for word from the manuscript
+  const PAGES = [
+    { head: 'THE RESENTMENT LEDGER', folio: '1', blocks: [
+      { type: 'kicker', text: 'CHAPTER 01' },
+      { type: 'title', text: 'I Keep a Silent Tally' },
+      { type: 'p', text: 'It is 9:40 on a Tuesday night. You are loading the dishwasher while your spouse scrolls on the couch. Nobody has said anything unkind.' },
+      { type: 'p', text: 'Still, you are counting. You did the school forms, the vet call and the grocery run. You notice a mug left by the sink, and for a second you feel something hot and out of proportion.' },
+    ] },
+    { head: 'I KEEP A SILENT TALLY', folio: '2', blocks: [
+      { type: 'p', text: 'If that scene is familiar, you are not being petty. You are keeping a ledger, a running record of what you give and what you get back, and you probably started it without deciding to.' },
+      { type: 'quote', text: 'Resentment is a ledger you never agreed to keep.' },
+      { type: 'h', text: 'What resentment actually is' },
+      { type: 'p', text: 'Researchers who study marriage have a name for part of this. They call it marital tension, meaning feelings of irritation, resentment and disappointment surrounding the relationship.' },
+    ] },
+    { head: 'THE RESENTMENT LEDGER', fade: true, blocks: [
+      { type: 'p', text: 'They say it is distinct from conflict and from specific conflict strategies.' },
+      { type: 'p', text: 'That distinction matters. Many people assume resentment is just a lot of fighting. It isn’t. You can have a marriage with very few raised voices and still carry a heavy ledger. Resentment can build in the quiet.' },
+    ] },
+    { head: 'I KEEP A SILENT TALLY', cta: {
+      title: 'Keep reading.',
+      text: 'Six chapters on where the tally comes from, why you stopped asking, and what actually helps.',
+      items: ['The 2-week log', 'The 3-sentence script', '24 cited sources'],
+      button: 'Get the book · $9.90',
+    } },
+  ];
+
+  const ui = document.querySelector('.reader-ui');
+  const btn = cls => ui.querySelector(cls);
+  mountHero(document.querySelector('.hero3d'), MAIN, {
+    reduced,
+    pages: PAGES,
+    buyUrl: MAIN.url,
+    onStep(step, last, narrow) {
+      ui.hidden = false;
+      ui.dataset.step = step === 0 ? 'closed' : step === last ? 'end' : 'reading';
+      const pagesShown = narrow ? `Page ${Math.min(step, 2)} of 2` : 'Pages 1–2 of 2';
+      btn('.r-count').textContent = step === 0 ? '' : step === last ? 'Page 3 is in the book' : pagesShown;
+      btn('.r-next').textContent = narrow && step === 1 ? '[ Next page → ]' : '[ Turn the page → ]';
+    },
+  }).then(book => {
+    btn('.r-open').addEventListener('click', book.open);
+    btn('.r-next').addEventListener('click', book.next);
+    btn('.r-prev').addEventListener('click', book.prev);
+    btn('.r-close').addEventListener('click', book.close);
+  }).catch(console.error);
 
   // Shelf in volume order, opening on The Resentment Ledger
   const ordered = [...BOOKS].sort((a, b) => a.vol - b.vol);

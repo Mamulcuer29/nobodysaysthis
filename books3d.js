@@ -1,9 +1,10 @@
-// Real 3D books with Three.js: a hero book and a pull-out bookshelf.
+// Real 3D books with Three.js: an openable hero book and a pull-out bookshelf.
 import * as THREE from 'three';
 
-const W = 1, H = 1.5, D = 0.16;          // book proportions (cover width, height, thickness)
-const GAP = 0.012;                        // space between spines on the shelf
+const W = 1, H = 1.5, D = 0.16;          // reference book: cover width, height, thickness
 const pad = n => String(n).padStart(2, '0');
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t * t * (3 - 2 * t);
 
 // One cloth colour per saga, so the shelf reads as four collections
 const SAGA_COLOURS = {
@@ -12,16 +13,17 @@ const SAGA_COLOURS = {
   'Nobody Told Me': '#55604f',
   'Fault Lines': '#23474a',
 };
-
-const loader = new THREE.TextureLoader();
-const textureCache = new Map();
+const PAPER = '#fbf7ef';
 
 function fontsReady() {
   return Promise.all([
     document.fonts.load('80px "Instrument Serif"'),
+    document.fonts.load('italic 80px "Instrument Serif"'),
     document.fonts.load('500 24px "IBM Plex Mono"'),
     document.fonts.load('600 40px "IBM Plex Mono"'),
     document.fonts.load('600 80px "Inter"'),
+    document.fonts.load('44px "Lora"'),
+    document.fonts.load('600 44px "Lora"'),
   ]).catch(() => {});
 }
 
@@ -34,20 +36,6 @@ function loadImage(src) {
   });
 }
 
-// Average colour of the top band of the cover, darkened, for the spine and back.
-function spineColour(img) {
-  const c = document.createElement('canvas');
-  c.width = 24; c.height = 24;
-  const ctx = c.getContext('2d');
-  ctx.drawImage(img, 0, 0, img.width, img.height * .35, 0, 0, 24, 24);
-  const d = ctx.getImageData(0, 0, 24, 24).data;
-  let r = 0, g = 0, b = 0;
-  for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
-  const n = d.length / 4;
-  const k = .55;
-  return `rgb(${Math.round(r / n * k + 10)}, ${Math.round(g / n * k + 8)}, ${Math.round(b / n * k + 8)})`;
-}
-
 function canvasTexture(canvas, renderer) {
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -55,58 +43,72 @@ function canvasTexture(canvas, renderer) {
   return t;
 }
 
-function spineCanvas(book, colour) {
+// Fine woven grain so covers and spines read as cloth, not flat colour
+function cloth(ctx, w, h) {
+  for (let y = 0; y < h; y += 3) {
+    ctx.fillStyle = `rgba(255,255,255,${Math.random() * .035})`;
+    ctx.fillRect(0, y, w, 1);
+  }
+  for (let x = 0; x < w; x += 3) {
+    ctx.fillStyle = `rgba(0,0,0,${Math.random() * .05})`;
+    ctx.fillRect(x, 0, 1, h);
+  }
+}
+
+function spineCanvas(book, colour, h, d) {
   const c = document.createElement('canvas');
-  c.width = 192; c.height = Math.round(192 * H / D);
+  c.width = 256; c.height = Math.round(256 * h / d);
   const ctx = c.getContext('2d');
   ctx.fillStyle = colour;
   ctx.fillRect(0, 0, c.width, c.height);
-  // soft cloth shading across the spine
+  cloth(ctx, c.width, c.height);
   const g = ctx.createLinearGradient(0, 0, c.width, 0);
-  g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(.25, 'rgba(255,255,255,.06)');
-  g.addColorStop(.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
+  g.addColorStop(0, 'rgba(0,0,0,.4)'); g.addColorStop(.22, 'rgba(255,255,255,.07)');
+  g.addColorStop(.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.4)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
 
-  ctx.fillStyle = '#e8907f';
-  ctx.font = '600 40px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('NST', c.width / 2, 96);
+  ctx.fillStyle = '#e8907f';
+  ctx.font = '600 48px "IBM Plex Mono", monospace';
+  ctx.fillText('NST', c.width / 2, 110);
+  ctx.fillStyle = '#fbf5ec';
+  ctx.font = '600 52px "IBM Plex Mono", monospace';
+  ctx.fillText(pad(book.vol), c.width / 2, c.height - 90);
 
-  // Title runs top to bottom, as on English-language spines; set large so it reads at a glance
+  // Title reads bottom to top
   ctx.save();
-  ctx.translate(c.width / 2 + 4, 180);
-  ctx.rotate(Math.PI / 2);
+  ctx.translate(c.width / 2 + 2, c.height - 220);
+  ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = '#fbf5ec';
   const face = s => `600 ${s}px "Inter", system-ui, sans-serif`;
-  let size = 104;
+  const text = book.title.toUpperCase();
+  let size = 120;
   ctx.font = face(size);
   const room = c.height - 440;
-  while (ctx.measureText(book.title.toUpperCase()).width + book.title.length * size * .06 > room && size > 44) { size -= 4; ctx.font = face(size); }
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(size * .06)}px`;
+  const width = s => { ctx.font = face(s); return ctx.measureText(text).width + text.length * s * .07; };
+  while (width(size) > room && size > 48) size -= 4;
+  ctx.font = face(size);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(size * .07)}px`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(book.title.toUpperCase(), 0, 0);
+  ctx.fillText(text, 0, 0);
   ctx.restore();
-
-  ctx.fillStyle = '#fbf5ec';
-  ctx.font = '600 44px "IBM Plex Mono", monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(pad(book.vol), c.width / 2, c.height - 80);
   return c;
 }
 
 function backCanvas(book, colour) {
   const c = document.createElement('canvas');
-  c.width = 512; c.height = 768;
+  c.width = 640; c.height = 960;
   const ctx = c.getContext('2d');
   ctx.fillStyle = colour; ctx.fillRect(0, 0, c.width, c.height);
+  cloth(ctx, c.width, c.height);
   ctx.fillStyle = 'rgba(241,232,220,.85)';
-  ctx.font = '500 18px "IBM Plex Mono", monospace';
-  ctx.fillText('NOBODY SAYS THIS', 48, 70);
-  ctx.font = '44px "Instrument Serif", serif';
-  ctx.fillText(book.saga, 48, c.height - 90);
-  ctx.font = '500 16px "IBM Plex Mono", monospace';
-  ctx.fillText(`VOL. ${pad(book.vol)} · AN HONEST GUIDE`, 48, c.height - 50);
+  ctx.font = '500 22px "IBM Plex Mono", monospace';
+  ctx.fillText('NOBODY SAYS THIS', 60, 90);
+  ctx.font = '56px "Instrument Serif", serif';
+  ctx.fillText(book.saga, 60, c.height - 110);
+  ctx.font = '500 20px "IBM Plex Mono", monospace';
+  ctx.fillText(`VOL. ${pad(book.vol)} · AN HONEST GUIDE`, 60, c.height - 64);
   return c;
 }
 
@@ -122,29 +124,159 @@ function pagesCanvas(vertical) {
   return c;
 }
 
-export async function makeBook(book, renderer) {
-  await fontsReady();
-  const key = book.vol;
-  if (!textureCache.has(key)) {
-    const img = await loadImage(book.cover);
-    const colour = SAGA_COLOURS[book.saga] || spineColour(img);
-    const cover = new THREE.Texture(img);
-    cover.colorSpace = THREE.SRGBColorSpace;
-    cover.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    cover.needsUpdate = true;
-    const spine = canvasTexture(spineCanvas(book, colour), renderer);
-    textureCache.set(key, {
-      cover,
-      spine,
-      back: canvasTexture(backCanvas(book, colour), renderer),
-      side: canvasTexture(pagesCanvas(true), renderer),
-      edge: canvasTexture(pagesCanvas(false), renderer),
-    });
+// ---------- Printed pages for the readable hero book ----------
+function wrap(ctx, text, maxWidth) {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; } else line = test;
   }
-  const t = textureCache.get(key);
-  const mat = (map, rough = .75) => new THREE.MeshStandardMaterial({ map, roughness: rough, metalness: 0 });
+  if (line) lines.push(line);
+  return lines;
+}
+
+// side: 'left' or 'right' (for the gutter shadow and folio position)
+export function pageCanvas(page, side) {
+  const c = document.createElement('canvas');
+  c.width = 1200; c.height = 1800;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, c.width, c.height);
+  // gutter shading toward the spine
+  const gx = side === 'left' ? c.width : 0;
+  const gutter = ctx.createLinearGradient(gx, 0, side === 'left' ? c.width - 220 : 220, 0);
+  gutter.addColorStop(0, 'rgba(90,70,50,.22)'); gutter.addColorStop(1, 'rgba(90,70,50,0)');
+  ctx.fillStyle = gutter; ctx.fillRect(0, 0, c.width, c.height);
+
+  const inner = 150, outer = 120;
+  const left = side === 'left' ? outer : inner;
+  const maxW = c.width - inner - outer;
+  let y = 170;
+
+  ctx.fillStyle = '#8a7f74';
+  ctx.font = '500 26px "IBM Plex Mono", monospace';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+  ctx.textAlign = side === 'left' ? 'left' : 'right';
+  ctx.fillText(page.head || '', side === 'left' ? left : c.width - outer, 110);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  ctx.textAlign = 'left';
+
+  if (page.cta) {
+    drawCta(ctx, page.cta, c, left, maxW);
+    return c;
+  }
+
+  for (const b of page.blocks) {
+    if (b.type === 'kicker') {
+      ctx.fillStyle = '#c8402f';
+      ctx.font = '500 30px "IBM Plex Mono", monospace';
+      ctx.fillText(b.text, left, y + 40); y += 90;
+    } else if (b.type === 'title') {
+      ctx.fillStyle = '#161616';
+      ctx.font = '120px "Instrument Serif", serif';
+      for (const l of wrap(ctx, b.text, maxW)) { y += 112; ctx.fillText(l, left, y); }
+      y += 90;
+    } else if (b.type === 'h') {
+      y += 30;
+      ctx.fillStyle = '#161616';
+      ctx.font = '600 46px "Lora", Georgia, serif';
+      for (const l of wrap(ctx, b.text, maxW)) { y += 62; ctx.fillText(l, left, y); }
+      y += 34;
+    } else if (b.type === 'quote') {
+      y += 24;
+      ctx.fillStyle = '#c8402f';
+      ctx.fillRect(left, y + 14, 5, 0);
+      ctx.font = 'italic 76px "Instrument Serif", serif';
+      const lines = wrap(ctx, b.text, maxW - 40);
+      ctx.fillRect(left, y + 20, 5, lines.length * 78 + 10);
+      ctx.fillStyle = '#161616';
+      for (const l of lines) { y += 78; ctx.fillText(l, left + 40, y); }
+      y += 60;
+    } else {
+      ctx.fillStyle = '#2b2622';
+      ctx.font = '44px "Lora", Georgia, serif';
+      for (const l of wrap(ctx, b.text, maxW)) { y += 70; ctx.fillText(l, left, y); }
+      y += 34;
+    }
+  }
+
+  if (page.fade) {
+    // the page dissolves: the rest is in the book
+    const f = ctx.createLinearGradient(0, c.height * .38, 0, c.height * .8);
+    f.addColorStop(0, 'rgba(251,247,239,0)'); f.addColorStop(1, PAPER);
+    ctx.fillStyle = f; ctx.fillRect(0, 0, c.width, c.height);
+  }
+
+  if (page.folio) {
+    ctx.fillStyle = '#8a7f74';
+    ctx.font = '500 26px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(page.folio, c.width / 2, c.height - 90);
+  }
+  return c;
+}
+
+function drawCta(ctx, cta, c, left, maxW) {
+  const cx = left + maxW / 2;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#c8402f';
+  ctx.font = '500 30px "IBM Plex Mono", monospace';
+  ctx.fillText('[ CONTINUE IN THE BOOK ]', cx, 420);
+  ctx.fillStyle = '#161616';
+  ctx.font = '150px "Instrument Serif", serif';
+  ctx.fillText(cta.title, cx, 600);
+  ctx.fillStyle = '#3a3a3a';
+  ctx.font = '44px "Lora", Georgia, serif';
+  let y = 720;
+  for (const l of wrap(ctx, cta.text, maxW - 40)) { ctx.fillText(l, cx, y); y += 66; }
+  y += 40;
+  ctx.font = '500 32px "IBM Plex Mono", monospace';
+  for (const item of cta.items) { ctx.fillText(`+ ${item}`, cx, y); y += 58; }
+  // printed "button"
+  y += 70;
+  const bw = 620, bh = 120;
+  ctx.fillStyle = '#161616';
+  ctx.beginPath();
+  ctx.roundRect(cx - bw / 2, y, bw, bh, 60);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = '600 44px "Inter", sans-serif';
+  ctx.fillText(cta.button, cx, y + 76);
+  ctx.textAlign = 'left';
+}
+
+// ---------- Shelf book (one closed box) ----------
+const textureCache = new Map();
+
+async function bookTextures(book, renderer, h, d) {
+  const key = `${book.vol}-${h}-${d}`;
+  if (textureCache.has(key)) return textureCache.get(key);
+  const img = await loadImage(book.cover);
+  const colour = SAGA_COLOURS[book.saga] || '#2a2420';
+  const cover = new THREE.Texture(img);
+  cover.colorSpace = THREE.SRGBColorSpace;
+  cover.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  cover.needsUpdate = true;
+  const t = {
+    colour,
+    cover,
+    spine: canvasTexture(spineCanvas(book, colour, h, d), renderer),
+    back: canvasTexture(backCanvas(book, colour), renderer),
+    side: canvasTexture(pagesCanvas(true), renderer),
+    edge: canvasTexture(pagesCanvas(false), renderer),
+  };
+  textureCache.set(key, t);
+  return t;
+}
+
+const mat = (map, rough = .75) => new THREE.MeshStandardMaterial({ map, roughness: rough, metalness: 0 });
+
+export async function makeBook(book, renderer, { h = H, d = D } = {}) {
+  await fontsReady();
+  const t = await bookTextures(book, renderer, h, d);
   // Box faces: +x, -x, +y, -y, +z, -z  → pages, spine, top, bottom, cover, back
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), [
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(W, h, d), [
     mat(t.side, .95), mat(t.spine, .7), mat(t.edge, .95), mat(t.edge, .95), mat(t.cover, .55), mat(t.back, .7),
   ]);
   mesh.castShadow = true;
@@ -160,13 +292,13 @@ function baseRenderer(canvas) {
 }
 
 function lights(scene, { shadows = false } = {}) {
-  scene.add(new THREE.HemisphereLight(0xfff6ee, 0xb8b4c8, 2.2));
-  const key = new THREE.DirectionalLight(0xffffff, 2.4);
+  scene.add(new THREE.HemisphereLight(0xfff6ee, 0xb8b4c8, 2.1));
+  const key = new THREE.DirectionalLight(0xffffff, 2.5);
   key.position.set(-2.5, 3.5, 5);
   if (shadows) {
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.left = -12; key.shadow.camera.right = 12;
+    key.shadow.camera.left = -8; key.shadow.camera.right = 8;
     key.shadow.camera.top = 4; key.shadow.camera.bottom = -4;
     key.shadow.radius = 6;
   }
@@ -176,62 +308,154 @@ function lights(scene, { shadows = false } = {}) {
   scene.add(rim);
 }
 
-const lerp = (a, b, t) => a + (b - a) * t;
-
-// ---------- Hero: one book that follows the pointer and turns with scroll ----------
-export async function mountHero(container, book, { reduced }) {
+// ---------- Hero: a book you can open and read ----------
+// pages: [page1, page2, page3, ctaPage]
+export async function mountHero(container, book, { reduced, pages, onStep, buyUrl }) {
+  await fontsReady();
   const canvas = document.createElement('canvas');
   container.appendChild(canvas);
   const renderer = baseRenderer(canvas);
   const scene = new THREE.Scene();
   lights(scene);
   const camera = new THREE.PerspectiveCamera(26, 1, .1, 50);
-  camera.position.set(0, 0, 4.6);
-  const mesh = await makeBook(book, renderer);
-  scene.add(mesh);
+
+  const t = await bookTextures(book, renderer, H, D);
+  const tex = (p, side) => canvasTexture(pageCanvas(p, side), renderer);
+  const plain = colour => new THREE.MeshStandardMaterial({ color: colour, roughness: .8 });
+  const cloth = plain(t.colour);
+  const paper = plain(0xf3ede2);
+
+  // The book is built with its spine on the y axis (x = 0) and the cover facing +z.
+  const root = new THREE.Group();
+  scene.add(root);
+  const hinge = .15;                                  // height of the hinge above the back cover
+
+  const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, .02), [cloth, cloth, cloth, cloth, cloth, mat(t.back, .7)]);
+  back.position.set(W / 2, 0, .01);
+  const blockW = W - .03, blockH = H - .05;
+  const block = new THREE.Mesh(new THREE.BoxGeometry(blockW, blockH, .12), [
+    mat(t.side, .95), paper, mat(t.edge, .95), mat(t.edge, .95), mat(tex(pages[3], 'right'), .9), paper,
+  ]);
+  block.position.set(blockW / 2 + .006, 0, .08);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(.02, H, .19), [cloth, mat(t.spine, .7), cloth, cloth, cloth, cloth]);
+  spine.position.set(-.008, 0, .085);
+
+  // Front cover: outside is the cover art, inside is page 1
+  const coverPivot = new THREE.Group();
+  coverPivot.position.set(0, 0, hinge);
+  const cover = new THREE.Mesh(new THREE.BoxGeometry(W, H, .02), [
+    cloth, cloth, cloth, cloth, mat(t.cover, .55), mat(tex(pages[0], 'left'), .9),
+  ]);
+  cover.position.set(W / 2, 0, .01);
+  coverPivot.add(cover);
+
+  // One leaf: page 2 on the front, page 3 on the back
+  const leafPivot = new THREE.Group();
+  leafPivot.position.set(0, 0, hinge);
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(blockW, blockH, .004), [
+    paper, paper, paper, paper, mat(tex(pages[1], 'right'), .9), mat(tex(pages[2], 'left'), .9),
+  ]);
+  leaf.position.set(blockW / 2 + .006, 0, -.0065);
+  leafPivot.add(leaf);
+
+  root.add(back, block, spine, coverPivot, leafPivot);
+  root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; } });
   container.classList.add('ready');
 
-  const state = { px: 0, py: 0, scroll: 0, ry: -.5, rx: .08 };
-  function resize() {
+  // Steps. Wide screens: 0 closed · 1 pages 1–2 · 2 page 3 + CTA.
+  // Narrow screens show one page at a time: 0 closed · 1 page 1 · 2 page 2 · 3 CTA.
+  let narrow = false;
+  let step = 0;
+  const lastStep = () => (narrow ? 3 : 2);
+  const state = { px: 0, py: 0, ry: -.5, rx: .08, open: 0, turn: 0, x: -W / 2, focus: 0, dist: 5 };
+
+  function fit() {
     const { width, height } = container.getBoundingClientRect();
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    // keep the whole book in view whatever the shape of the frame
-    const fitH = (H * 1.25 / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const fitW = fitH / Math.min(1, camera.aspect / .9);
-    camera.position.z = Math.max(fitH, fitW);
     camera.updateProjectionMatrix();
+    narrow = camera.aspect < 1.05;
+    if (step > lastStep()) step = lastStep();
   }
-  new ResizeObserver(resize).observe(container);
-  resize();
+  new ResizeObserver(fit).observe(container);
+  fit();
 
+  function distanceFor(w, h) {
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    return Math.max((h / 2) / tan, (w / 2) / (tan * camera.aspect));
+  }
+
+  function go(n) {
+    step = Math.max(0, Math.min(lastStep(), n));
+    onStep?.(step, lastStep(), narrow);
+  }
   container.addEventListener('pointermove', e => {
     const r = container.getBoundingClientRect();
     state.px = (e.clientX - r.left) / r.width - .5;
     state.py = (e.clientY - r.top) / r.height - .5;
   });
   container.addEventListener('pointerleave', () => { state.px = state.py = 0; });
+  canvas.addEventListener('click', () => {
+    if (step < lastStep()) go(step + 1);
+    else if (buyUrl) window.open(buyUrl, '_blank', 'noopener');   // the printed button on the last page
+  });
 
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(container);
 
   const clock = new THREE.Clock();
+  const k = reduced ? 1 : .07;
   renderer.setAnimationLoop(() => {
     if (!visible) return;
-    const t = clock.getElapsedTime();
+    const time = clock.getElapsedTime();
+    const opened = step > 0;
+    const turned = narrow ? step >= 3 : step >= 2;
+
+    // where the camera looks and how far it stands
+    let focus = 0, dist;
+    if (!opened) { dist = distanceFor(W * 1.7, H * 1.5); }
+    else if (narrow) { focus = step === 1 ? -W / 2 : W / 2; dist = distanceFor(W * 1.1, H * 1.22); }
+    else { dist = distanceFor(W * 2.2, H * 1.28); }
+
     const r = container.getBoundingClientRect();
-    state.scroll = Math.max(-1, Math.min(1, -r.top / r.height));
-    const targetY = reduced ? -.45 : -.5 + state.px * .7 + state.scroll * 1.6 + Math.sin(t * .5) * .06;
-    const targetX = reduced ? .06 : .08 + state.py * .35 - state.scroll * .2;
-    state.ry = lerp(state.ry, targetY, .06);
-    state.rx = lerp(state.rx, targetX, .06);
-    mesh.rotation.set(state.rx, state.ry, 0);
-    mesh.position.y = reduced ? 0 : Math.sin(t * .9) * .04;
+    const scroll = Math.max(-1, Math.min(1, -r.top / r.height));
+    const targetRy = opened ? state.px * .08 : (reduced ? -.45 : -.5 + state.px * .7 + scroll * 1.6 + Math.sin(time * .5) * .06);
+    const targetRx = opened ? -.16 + state.py * .05 : (reduced ? .06 : .08 + state.py * .35 - scroll * .2);
+
+    state.ry = lerp(state.ry, targetRy, k);
+    state.rx = lerp(state.rx, targetRx, k);
+    state.open = lerp(state.open, opened ? 1 : 0, reduced ? 1 : .055);
+    state.turn = lerp(state.turn, turned ? 1 : 0, reduced ? 1 : .06);
+    state.x = lerp(state.x, opened ? 0 : -W / 2, k);
+    state.focus = lerp(state.focus, focus, k);
+    state.dist = lerp(state.dist, dist, k);
+
+    root.rotation.set(state.rx, state.ry, 0);
+    root.position.set(state.x, opened || reduced ? 0 : Math.sin(time * .9) * .04, 0);
+    coverPivot.rotation.y = -(Math.PI - .03) * ease(state.open);
+    leafPivot.rotation.y = -(Math.PI - .07) * ease(state.turn);
+    // a page lifts a little as it turns
+    leaf.position.z = -.0065 + Math.sin(Math.PI * state.turn) * .02;
+
+    // lift the open book a little so the reading controls never cover the pages
+    const lift = -.07 * ease(state.open);
+    camera.position.set(state.focus, lift, state.dist);
+    camera.lookAt(state.focus, lift, 0);
     renderer.render(scene, camera);
   });
+
+  go(0);
+  return {
+    open: () => go(1),
+    next: () => go(step + 1),
+    prev: () => go(step - 1),
+    close: () => go(0),
+  };
 }
 
 // ---------- Bookshelf: spines in a row, the selected book slides out and turns ----------
+const HEIGHTS = [1, .97, 1.02, .955, 1.03, .98, 1.005, .95, 1.015, .99, 1.025];
+
 export async function mountShelf(container, books, { start = 0, reduced, onSelect }) {
   const canvas = document.createElement('canvas');
   container.appendChild(canvas);
@@ -240,49 +464,54 @@ export async function mountShelf(container, books, { start = 0, reduced, onSelec
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   lights(scene, { shadows: true });
-  const camera = new THREE.PerspectiveCamera(24, 1, .1, 80);
+  const camera = new THREE.PerspectiveCamera(26, 1, .1, 80);
 
-  const meshes = await Promise.all(books.map(b => makeBook(b, renderer)));
+  const dims = books.map((b, i) => ({ h: H * HEIGHTS[i % HEIGHTS.length], d: .2 + ((b.vol * 37) % 5) * .016 }));
+  const meshes = await Promise.all(books.map((b, i) => makeBook(b, renderer, dims[i])));
   meshes.forEach((m, i) => {
     m.userData.index = i;
     m.rotation.y = Math.PI / 2;          // spine faces the viewer
+    m.position.y = -3;                    // they rise onto the shelf when it comes into view
     scene.add(m);
   });
 
-  // shelf plank
   const plank = new THREE.Mesh(
-    new THREE.BoxGeometry(60, .08, 1.1),
-    new THREE.MeshStandardMaterial({ color: 0xe9e4dc, roughness: .9 }),
+    new THREE.BoxGeometry(60, .1, 1.4),
+    new THREE.MeshStandardMaterial({ color: 0xe6e0d6, roughness: .9 }),
   );
-  plank.position.set(0, -H / 2 - .04, .05);
+  plank.position.set(0, -H / 2 - .05, .2);
   plank.receiveShadow = true;
   scene.add(plank);
 
   let selected = start;
   let hover = -1;
-  let camX = 0;
+  let entered = false;
+  let enterTime = 0;
+  const pointer = { x: 0, y: 0 };
 
-  // Where each book should sit: neighbours move aside to make room for the open one
   function layout() {
     const xs = [];
     let x = 0;
     books.forEach((_, i) => {
-      const width = i === selected ? W * Math.cos(.28) + D : D;
+      const width = i === selected ? W * Math.cos(.3) + dims[i].d : dims[i].d;
       x += width / 2;
       xs.push(x);
-      x += width / 2 + (i === selected || i + 1 === selected ? .14 : GAP);
+      x += width / 2 + (i === selected || i + 1 === selected ? .16 : .014);
     });
     const offset = xs[selected];
     return xs.map(v => v - offset);
   }
 
+  let baseZ = 5;
   function resize() {
     const { width, height } = container.getBoundingClientRect();
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const fit = (H * 1.3 / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    // narrow screens pull the camera back so a few spines stay visible beside the open book
-    camera.position.set(0, .12, fit / Math.min(1, camera.aspect / 1.25));
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    // show the whole row on wide screens, the open book and a few spines on narrow ones
+    const byHeight = (H * 1.35 / 2) / tan;
+    const byWidth = (Math.min(5.4, 2 + camera.aspect * 1.3) / 2) / (tan * camera.aspect);
+    baseZ = Math.max(byHeight, byWidth);
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(container);
@@ -293,7 +522,6 @@ export async function mountShelf(container, books, { start = 0, reduced, onSelec
     onSelect?.(selected);
   }
 
-  // pointer: hover spines, click to pull out, drag/swipe to browse
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   function pick(e) {
@@ -314,28 +542,46 @@ export async function mountShelf(container, books, { start = 0, reduced, onSelec
     if (i >= 0 && i !== selected) select(i);
   });
   canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect();
+    pointer.x = (e.clientX - r.left) / r.width - .5;
+    pointer.y = (e.clientY - r.top) / r.height - .5;
     hover = pick(e);
     canvas.style.cursor = hover >= 0 && hover !== selected ? 'pointer' : 'grab';
   });
-  canvas.addEventListener('pointerleave', () => { hover = -1; });
+  canvas.addEventListener('pointerleave', () => { hover = -1; pointer.x = pointer.y = 0; });
 
-  let visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(container);
+  let visible = false;
+  const clock = new THREE.Clock();
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible && !entered) { entered = true; enterTime = clock.getElapsedTime(); }
+  }, { threshold: .25 }).observe(container);
 
-  const speed = reduced ? 1 : .09;
+  const speed = reduced ? 1 : .085;
   renderer.setAnimationLoop(() => {
     if (!visible) return;
+    const time = clock.getElapsedTime();
     const xs = layout();
     meshes.forEach((m, i) => {
       const open = i === selected;
-      const lift = !open && i === hover ? .06 : 0;
+      const { h } = dims[i];
+      const floor = h / 2 - H / 2;                       // stand on the plank
+      // books rise onto the shelf one after another, from the centre outwards
+      const delay = Math.abs(i - selected) * .06;
+      const rise = reduced ? 1 : ease(Math.min(1, Math.max(0, (time - enterTime - delay) / .7)));
+      const lift = !open && i === hover ? .14 : 0;       // pulled up off the shelf on hover
+      const float = open && !reduced ? Math.sin(time * 1.1) * .025 : 0;
+      const targetY = (open ? floor + .16 + float : floor + lift) * rise + (1 - rise) * -3;
       m.position.x = lerp(m.position.x, xs[i], speed);
-      m.position.z = lerp(m.position.z, open ? .55 : lift, speed);
-      m.position.y = lerp(m.position.y, open ? .04 : lift * .4, speed);
-      m.rotation.y = lerp(m.rotation.y, open ? .28 : Math.PI / 2, speed);
+      m.position.y = rise < 1 ? targetY : lerp(m.position.y, targetY, speed);
+      m.position.z = lerp(m.position.z, open ? .75 : lift * .4, speed);
+      m.rotation.y = lerp(m.rotation.y, open ? .3 + pointer.x * .25 : Math.PI / 2, speed);
+      m.rotation.x = lerp(m.rotation.x, open ? -.04 + pointer.y * .1 : 0, speed);
+      m.scale.setScalar(lerp(m.scale.x, open ? 1.06 : 1, speed));
     });
-    camX = lerp(camX, 0, speed);
-    camera.lookAt(camX, 0, 0);
+    // a slightly low camera makes the row feel monumental; it drifts with the pointer
+    camera.position.set(pointer.x * .25, -.18 - pointer.y * .12, baseZ);
+    camera.lookAt(0, .06, 0);
     renderer.render(scene, camera);
   });
 
