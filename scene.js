@@ -1,4 +1,4 @@
-import { mountHero, mountShelf } from './books3d.js?v=9';
+import { mountHero, mountShelf } from './books3d.js?v=14';
 
 // ---- Catalog (Hotmart checkout links) ----
 const BOOKS = [
@@ -78,25 +78,12 @@ function webgl() {
 }
 
 if (webgl()) {
-  // The opening of Chapter 01, word for word from the manuscript
+  // Real pages from the ebook PDF: the Chapter 01 opener and the next two pages
   const PAGES = [
-    { head: 'THE RESENTMENT LEDGER', folio: '1', blocks: [
-      { type: 'kicker', text: 'CHAPTER 01' },
-      { type: 'title', text: 'I Keep a Silent Tally' },
-      { type: 'p', text: 'It is 9:40 on a Tuesday night. You are loading the dishwasher while your spouse scrolls on the couch. Nobody has said anything unkind.' },
-      { type: 'p', text: 'Still, you are counting. You did the school forms, the vet call and the grocery run. You notice a mug left by the sink, and for a second you feel something hot and out of proportion.' },
-    ] },
-    { head: 'I KEEP A SILENT TALLY', folio: '2', blocks: [
-      { type: 'p', text: 'If that scene is familiar, you are not being petty. You are keeping a ledger, a running record of what you give and what you get back, and you probably started it without deciding to.' },
-      { type: 'quote', text: 'Resentment is a ledger you never agreed to keep.' },
-      { type: 'h', text: 'What resentment actually is' },
-      { type: 'p', text: 'Researchers who study marriage have a name for part of this. They call it marital tension, meaning feelings of irritation, resentment and disappointment surrounding the relationship.' },
-    ] },
-    { head: 'THE RESENTMENT LEDGER', fade: true, blocks: [
-      { type: 'p', text: 'They say it is distinct from conflict and from specific conflict strategies.' },
-      { type: 'p', text: 'That distinction matters. Many people assume resentment is just a lot of fighting. It isn’t. You can have a marriage with very few raised voices and still carry a heavy ledger. Resentment can build in the quiet.' },
-    ] },
-    { head: 'I KEEP A SILENT TALLY', cta: {
+    { src: 'assets/img/pages/p07.jpg' },
+    { src: 'assets/img/pages/p08.jpg' },
+    { src: 'assets/img/pages/p09.jpg', fade: true },
+    { paper: '#f8f0ea', cta: {
       title: 'Keep reading.',
       text: 'Six chapters on where the tally comes from, why you stopped asking, and what actually helps.',
       items: ['The 2-week log', 'The 3-sentence script', '24 cited sources'],
@@ -119,13 +106,19 @@ if (webgl()) {
     },
   }).then(book => {
     btn('.r-open').addEventListener('click', book.open);
+    document.querySelectorAll('.js-open-book').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      book.open();
+    }));
     btn('.r-next').addEventListener('click', book.next);
     btn('.r-prev').addEventListener('click', book.prev);
     btn('.r-close').addEventListener('click', book.close);
   }).catch(console.error);
 
-  // Shelf in volume order, opening on The Resentment Ledger
-  const ordered = [...BOOKS].sort((a, b) => a.vol - b.vol);
+  // Shelf grouped by saga, then by volume, opening on The Resentment Ledger
+  const SAGAS = ['Unsaid', 'Closed Doors', 'Nobody Told Me', 'Fault Lines'];
+  const ordered = [...BOOKS].sort((a, b) => SAGAS.indexOf(a.saga) - SAGAS.indexOf(b.saga) || a.vol - b.vol);
   const title = document.querySelector('.cat-title');
   const count = document.querySelector('.cat-count');
   const meta = document.querySelector('.cat-meta');
@@ -140,12 +133,16 @@ if (webgl()) {
       count.textContent = `${pad(i + 1)} / ${pad(ordered.length)}`;
       meta.textContent = `${b.saga} · Vol. ${pad(b.vol)} · PDF`;
       buy.href = b.url;
+      document.querySelectorAll('.cat-sagas button').forEach(el => el.classList.toggle('on', el.dataset.saga === b.saga));
       buy.setAttribute('aria-label', `Get ${b.title} for $9.90`);
     },
   }).then(shelf => {
     catalog.classList.add('ready');
     document.querySelector('.cat-prev').addEventListener('click', shelf.prev);
     document.querySelector('.cat-next').addEventListener('click', shelf.next);
+    document.querySelectorAll('.cat-sagas button').forEach(el => el.addEventListener('click', () => {
+      shelf.select(ordered.findIndex(b => b.saga === el.dataset.saga));
+    }));
     catalog.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight') shelf.next();
       if (e.key === 'ArrowLeft') shelf.prev();

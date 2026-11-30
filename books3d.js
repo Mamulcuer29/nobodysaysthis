@@ -129,6 +129,7 @@ function wrap(ctx, text, maxWidth) {
   const words = text.split(/\s+/);
   const lines = [];
   let line = '';
+  if (!text) return lines;
   for (const w of words) {
     const test = line ? `${line} ${w}` : w;
     if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; } else line = test;
@@ -140,9 +141,26 @@ function wrap(ctx, text, maxWidth) {
 // side: 'left' or 'right' (for the gutter shadow and folio position)
 export function pageCanvas(page, side) {
   const c = document.createElement('canvas');
-  c.width = 1200; c.height = 1800;
+  c.width = page.img ? page.img.naturalWidth : 1200;
+  c.height = page.img ? page.img.naturalHeight : 1800;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, c.width, c.height);
+
+  // A real page from the ebook PDF
+  if (page.img) {
+    ctx.drawImage(page.img, 0, 0);
+    const gx = side === 'left' ? c.width : 0;
+    const gutter = ctx.createLinearGradient(gx, 0, side === 'left' ? c.width * .82 : c.width * .18, 0);
+    gutter.addColorStop(0, 'rgba(70,45,35,.18)'); gutter.addColorStop(1, 'rgba(70,45,35,0)');
+    ctx.fillStyle = gutter; ctx.fillRect(0, 0, c.width, c.height);
+    if (page.fade) {
+      const f = ctx.createLinearGradient(0, c.height * .3, 0, c.height * .62);
+      f.addColorStop(0, 'rgba(248,240,234,0)'); f.addColorStop(1, 'rgba(248,240,234,1)');
+      ctx.fillStyle = f; ctx.fillRect(0, 0, c.width, c.height);
+    }
+    return c;
+  }
+
+  ctx.fillStyle = page.paper || PAPER; ctx.fillRect(0, 0, c.width, c.height);
   // gutter shading toward the spine
   const gx = side === 'left' ? c.width : 0;
   const gutter = ctx.createLinearGradient(gx, 0, side === 'left' ? c.width - 220 : 220, 0);
@@ -217,32 +235,37 @@ export function pageCanvas(page, side) {
   return c;
 }
 
+// Set in the ebook's own style: blush paper, Lora, wine accents
 function drawCta(ctx, cta, c, left, maxW) {
-  const cx = left + maxW / 2;
+  const cx = c.width / 2;
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#c8402f';
-  ctx.font = '500 30px "IBM Plex Mono", monospace';
-  ctx.fillText('[ CONTINUE IN THE BOOK ]', cx, 420);
-  ctx.fillStyle = '#161616';
-  ctx.font = '150px "Instrument Serif", serif';
-  ctx.fillText(cta.title, cx, 600);
-  ctx.fillStyle = '#3a3a3a';
-  ctx.font = '44px "Lora", Georgia, serif';
-  let y = 720;
-  for (const l of wrap(ctx, cta.text, maxW - 40)) { ctx.fillText(l, cx, y); y += 66; }
-  y += 40;
-  ctx.font = '500 32px "IBM Plex Mono", monospace';
-  for (const item of cta.items) { ctx.fillText(`+ ${item}`, cx, y); y += 58; }
+  ctx.fillStyle = '#a23b40';
+  ctx.font = '500 32px "Inter", sans-serif';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '10px';
+  ctx.fillText('CONTINUE IN THE BOOK', cx, 520);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  ctx.fillStyle = '#231a1c';
+  ctx.font = '600 128px "Lora", Georgia, serif';
+  ctx.fillText(cta.title, cx, 690);
+  ctx.fillStyle = '#a23b40';
+  ctx.fillRect(cx - 50, 750, 100, 5);
+  ctx.fillStyle = '#4a3d3f';
+  ctx.font = 'italic 50px "Lora", Georgia, serif';
+  let y = 870;
+  for (const l of wrap(ctx, cta.text, c.width - 300)) { ctx.fillText(l, cx, y); y += 74; }
+  y += 50;
+  ctx.font = '48px "Lora", Georgia, serif';
+  for (const item of cta.items) { ctx.fillText(item, cx, y); y += 74; }
   // printed "button"
-  y += 70;
-  const bw = 620, bh = 120;
-  ctx.fillStyle = '#161616';
+  y += 80;
+  const bw = 760, bh = 150;
+  ctx.fillStyle = '#a23b40';
   ctx.beginPath();
-  ctx.roundRect(cx - bw / 2, y, bw, bh, 60);
+  ctx.roundRect(cx - bw / 2, y, bw, bh, 75);
   ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.font = '600 44px "Inter", sans-serif';
-  ctx.fillText(cta.button, cx, y + 76);
+  ctx.font = '600 54px "Inter", sans-serif';
+  ctx.fillText(cta.button, cx, y + 94);
   ctx.textAlign = 'left';
 }
 
@@ -320,10 +343,12 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
   const camera = new THREE.PerspectiveCamera(26, 1, .1, 50);
 
   const t = await bookTextures(book, renderer, H, D);
+  // pages given as image URLs are real ebook pages; load them first
+  await Promise.all(pages.map(async p => { if (p.src) p.img = await loadImage(p.src); }));
   const tex = (p, side) => canvasTexture(pageCanvas(p, side), renderer);
   const plain = colour => new THREE.MeshStandardMaterial({ color: colour, roughness: .8 });
   const cloth = plain(t.colour);
-  const paper = plain(0xf3ede2);
+  const paper = plain(0xf6eee8);
 
   // The book is built with its spine on the y axis (x = 0) and the cover facing +z.
   const root = new THREE.Group();
@@ -415,7 +440,7 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
     let focus = 0, dist;
     if (!opened) { dist = distanceFor(W * 1.7, H * 1.5); }
     else if (narrow) { focus = step === 1 ? -W / 2 : W / 2; dist = distanceFor(W * 1.1, H * 1.22); }
-    else { dist = distanceFor(W * 2.2, H * 1.28); }
+    else { dist = distanceFor(W * 2.08, H * 1.16); }
 
     const r = container.getBoundingClientRect();
     const scroll = Math.max(-1, Math.min(1, -r.top / r.height));
@@ -454,7 +479,6 @@ export async function mountHero(container, book, { reduced, pages, onStep, buyUr
 }
 
 // ---------- Bookshelf: spines in a row, the selected book slides out and turns ----------
-const HEIGHTS = [1, .97, 1.02, .955, 1.03, .98, 1.005, .95, 1.015, .99, 1.025];
 
 export async function mountShelf(container, books, { start = 0, reduced, onSelect }) {
   const canvas = document.createElement('canvas');
@@ -466,7 +490,8 @@ export async function mountShelf(container, books, { start = 0, reduced, onSelec
   lights(scene, { shadows: true });
   const camera = new THREE.PerspectiveCamera(26, 1, .1, 80);
 
-  const dims = books.map((b, i) => ({ h: H * HEIGHTS[i % HEIGHTS.length], d: .2 + ((b.vol * 37) % 5) * .016 }));
+  // every book the same size, so the row reads as one tidy collection
+  const dims = books.map(() => ({ h: H, d: .22 }));
   const meshes = await Promise.all(books.map((b, i) => makeBook(b, renderer, dims[i])));
   meshes.forEach((m, i) => {
     m.userData.index = i;
@@ -496,7 +521,8 @@ export async function mountShelf(container, books, { start = 0, reduced, onSelec
       const width = i === selected ? W * Math.cos(.3) + dims[i].d : dims[i].d;
       x += width / 2;
       xs.push(x);
-      x += width / 2 + (i === selected || i + 1 === selected ? .16 : .014);
+      const sagaBreak = books[i + 1] && books[i + 1].saga !== books[i].saga;
+      x += width / 2 + (i === selected || i + 1 === selected ? .16 : sagaBreak ? .09 : .012);
     });
     const offset = xs[selected];
     return xs.map(v => v - offset);
@@ -509,7 +535,7 @@ export async function mountShelf(container, books, { start = 0, reduced, onSelec
     camera.aspect = width / height;
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     // show the whole row on wide screens, the open book and a few spines on narrow ones
-    const byHeight = (H * 1.35 / 2) / tan;
+    const byHeight = (H * 1.48 / 2) / tan;
     const byWidth = (Math.min(5.4, 2 + camera.aspect * 1.3) / 2) / (tan * camera.aspect);
     baseZ = Math.max(byHeight, byWidth);
     camera.updateProjectionMatrix();
@@ -569,19 +595,18 @@ export async function mountShelf(container, books, { start = 0, reduced, onSelec
       // books rise onto the shelf one after another, from the centre outwards
       const delay = Math.abs(i - selected) * .06;
       const rise = reduced ? 1 : ease(Math.min(1, Math.max(0, (time - enterTime - delay) / .7)));
-      const lift = !open && i === hover ? .14 : 0;       // pulled up off the shelf on hover
+      const lift = !open && i === hover ? .08 : 0;       // pulled up off the shelf on hover
       const float = open && !reduced ? Math.sin(time * 1.1) * .025 : 0;
-      const targetY = (open ? floor + .16 + float : floor + lift) * rise + (1 - rise) * -3;
+      const targetY = (open ? floor + .06 + float : floor + lift) * rise + (1 - rise) * -3;
       m.position.x = lerp(m.position.x, xs[i], speed);
       m.position.y = rise < 1 ? targetY : lerp(m.position.y, targetY, speed);
       m.position.z = lerp(m.position.z, open ? .75 : lift * .4, speed);
-      m.rotation.y = lerp(m.rotation.y, open ? .3 + pointer.x * .25 : Math.PI / 2, speed);
-      m.rotation.x = lerp(m.rotation.x, open ? -.04 + pointer.y * .1 : 0, speed);
+      m.rotation.y = lerp(m.rotation.y, open ? .3 + pointer.x * .12 : Math.PI / 2, speed);
+      m.rotation.x = lerp(m.rotation.x, 0, speed);
       m.scale.setScalar(lerp(m.scale.x, open ? 1.06 : 1, speed));
     });
-    // a slightly low camera makes the row feel monumental; it drifts with the pointer
-    camera.position.set(pointer.x * .25, -.18 - pointer.y * .12, baseZ);
-    camera.lookAt(0, .06, 0);
+    camera.position.set(0, .02, baseZ);
+    camera.lookAt(0, .02, 0);
     renderer.render(scene, camera);
   });
 
