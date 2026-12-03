@@ -18,6 +18,8 @@ BOOKS.forEach(b => {
   b.cover = `assets/img/books/v${pad(b.vol)}-hd.jpg?v=2`;
   // four real pages from the ebook, starting at Chapter 01: three to read, the fourth blurred under the offer
   b.sample = [1, 2, 3, 4].map(n => `assets/img/pages/v${pad(b.vol)}/p${n}.jpg`);
+  // Vol 10: the third free page is the repair letter, the page its video asks about
+  if (b.vol === 10) b.sample[2] = 'assets/img/pages/v10/letter.jpg';
 });
 const byVol = v => BOOKS.find(b => b.vol === v);
 const DEFAULT = 11;
