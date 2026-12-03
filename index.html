@@ -214,5 +214,17 @@
 
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
   <script type="module" src="scene.js?v=34"></script>
+  <!-- Visit counter (GoatCounter, no cookies) -->
+  <script data-goatcounter="https://nobodysaythis.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script>
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest && e.target.closest('.js-buy, .js-open-book, .r-open');
+      if (!el || !window.goatcounter || !window.goatcounter.count) return;
+      var name = document.querySelector('.d-name');
+      var book = name ? name.textContent.trim() : 'book';
+      var buy = el.classList.contains('js-buy');
+      window.goatcounter.count({ path: (buy ? 'buy-' : 'read-') + book.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, ''), title: (buy ? 'Buy: ' : 'Read free: ') + book, event: true });
+    }, true);
+  </script>
 </body>
 </html>
