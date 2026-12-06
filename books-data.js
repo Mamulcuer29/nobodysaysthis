@@ -210,5 +210,25 @@ export const BOOKS = [
     "pages": "about 25 pages",
     "note": "Every study is cited in a sources section, with its limits stated plainly. This book is educational and does not diagnose, treat or promise to save any relationship. It is not a substitute for a licensed professional.",
     "url": "https://pay.hotmart.com/V108601540Y?off=v9nhgxst"
+  },
+  {
+    "vol": 12,
+    "title": "The One Who Does Everything",
+    "subtitle": "When One Sibling Carries the Care of an Aging Parent",
+    "saga": "Fault Lines",
+    "intro": "You know every pill in your mother's cabinet. You took another afternoon off for the cardiologist. Your siblings love her too, and they always say \"let me know if you need anything.\" Somehow, every week, it is still you. This research-based guide explains how care lands on one person, what it quietly costs, and how families start to share it more fairly.",
+    "inside": [
+      "Forty-one hours: what a caregiving week really looks like, and why you are far from alone",
+      "How it landed on you: daughters and sons, the \"first yes,\" and the quiet preference many parents hold",
+      "The list nobody sees: the invisible mental work of care",
+      "It is not the caring, it is the strain: what the research on caregiver health actually says",
+      "What it costs: lost wages, Social Security and pension, and what to ask before you cut back at work",
+      "If you are the one who does less: what you can own from far away",
+      "Fair share: how to hold the family conversation, and what to do when it goes badly",
+      "The Fair Share Map: a care log, a care map, a family meeting agenda, pushback scripts and a weekly check-in"
+    ],
+    "pages": "39 pages",
+    "note": "Every fact is cited, with the limits of each study stated plainly. The family in the book is illustrative, not a real case. This book is educational. It is not medical, legal or financial advice and does not replace a qualified professional.",
+    "url": "https://pay.hotmart.com/V108826766W?off=7a3y2cjs"
   }
 ];
